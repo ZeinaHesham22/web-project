@@ -1,0 +1,57 @@
+/* =========================================================
+   usersList.css  —  ستايل صفحة Users List بس
+   ========================================================= */
+
+/* ---------- هيدر الكارت ---------- */
+.users-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.count-pill {
+  background: #e7f0ff;
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: .2rem .7rem;
+  border-radius: 20px;
+}
+
+/* ---------- الجدول ---------- */
+.users-table tbody td { padding: .85rem 1rem; white-space: nowrap; }
+.users-table thead th { padding: .75rem 1rem; }
+.users-table .col-email { color: var(--text-muted); }
+
+/* الاسم + الأفاتار */
+.user-cell { display: flex; align-items: center; gap: .7rem; }
+.user-cell .avatar { width: 2.2rem; height: 2.2rem; }
+.user-cell .name { font-weight: 600; }
+
+/* القسم والدور كـ pills */
+.dept-pill,
+.role-pill {
+  display: inline-block;
+  padding: .18rem .7rem;
+  border-radius: 20px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.dept-pill { background: #f1f4f9; color: var(--text-dark); }
+.role-it { background: #e7f0ff; color: var(--primary); }
+.role-employee { background: #eef1f5; color: var(--text-muted); }
+
+/* ---------- أزرار Edit / Delete ---------- */
+.row-actions { display: flex; gap: .4rem; }
+.icon-btn {
+  width: 2rem; height: 2rem;
+  display: grid; place-items: center;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: #fff;
+  font-size: .95rem;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.icon-btn.edit { color: var(--primary); }
+.icon-btn.edit:hover { background: #e7f0ff; border-color: #cfe0ff; }
+.icon-btn.delete { color: var(--high-text); }
+.icon-btn.delete:hover { background: var(--high-bg); border-color: #f9c9c9; }

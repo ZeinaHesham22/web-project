@@ -1,63 +1,23 @@
-/* تنسيق عام لصفحة لوحة تحكم الموظف */
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    margin: 0;
-    padding: 0;
-}
+/* =========================================================
+   empDashboard.css  —  ستايل داشبورد الموظف بس
+   (كروت الإحصائيات وكارد الجدول في dashboard.css)
+   ========================================================= */
 
-/* القائمة الجانبية البسيطة */
-.sidebar {
-    width: 220px;
-    background-color: #1e3a8a;
-    color: white;
-    position: fixed;
-    height: 100%;
-    top: 0;
-    left: 0;
-    padding-top: 20px;
+/* الترحيب + زرار Create New Ticket جنب بعض */
+.welcome-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
 }
+.welcome-bar .page-subtitle { margin-bottom: 0; }
 
-.sidebar h2 {
-    text-align: center;
-    color: white;
-}
-
-.sidebar ul {
-    list-style-type: none;
-    padding: 0;
-}
-
-.sidebar ul li {
-    padding: 12px;
-    text-align: center;
-}
-
-.sidebar ul li a {
-    color: white;
-    text-decoration: none;
-}
-
-/* المحتوى الرئيسي للصفحة */
-.main-content {
-    margin-left: 240px;
-    padding: 20px;
-}
-
-/* تنسيق الجداول البسيطة */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: white;
-    margin-top: 20px;
-}
-
-th, td {
-    padding: 10px;
-    border: 1px solid #ddd;
-    text-align: left;
-}
-
-th {
-    background-color: #e2e8f0;
+.btn-new-ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  width: auto;
+  white-space: nowrap;
 }
