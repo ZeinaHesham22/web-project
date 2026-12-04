@@ -31,6 +31,7 @@
         }
         .filters {
             display: flex;
+            flex-wrap: wrap;
             gap: 12px;
             margin-bottom: 20px;
         }
@@ -44,6 +45,7 @@
         }
         .filters input {
             flex-grow: 1;
+            min-width: 200px;
         }
         table {
             width: 100%;
@@ -86,6 +88,12 @@
         .btn-view:hover {
             background-color: #dbeafe;
         }
+        .no-results {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -96,19 +104,28 @@
 
         <!-- فلاتر البحث -->
         <div class="filters">
-            <select>
-                <option>All Categories</option>
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="Software">Software</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Network">Network</option>
             </select>
-            <select>
-                <option>All Priorities</option>
+            <select id="priorityFilter">
+                <option value="all">All Priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
             </select>
-            <select>
-                <option>All Statuses</option>
+            <select id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
             </select>
-            <input type="text" placeholder="Search tickets...">
+            <input type="text" id="searchInput" placeholder="Search tickets...">
         </div>
 
-        <table>
+        <table id="ticketsTable">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -140,7 +157,7 @@
                     <td><span class="badge high">High</span></td>
                     <td><span class="badge in-progress">In Progress</span></td>
                     <td>2025-04-20 10:30</td>
-                    <td><a href="ticket-details.html?id=102" class="btn-view">View</a></td>
+                    <td><a href="ticket_details102.html" class="btn-view">View</a></td>
                 </tr>
                 <tr>
                     <td>#101</td>
@@ -164,7 +181,53 @@
                 </tr>
             </tbody>
         </table>
+
+        <div id="noResults" class="no-results">No matching tickets found.</div>
     </div>
+
+    <script>
+        const categoryFilter = document.getElementById('categoryFilter');
+        const priorityFilter = document.getElementById('priorityFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const searchInput = document.getElementById('searchInput');
+        const rows = document.querySelectorAll('#ticketsTable tbody tr');
+        const noResults = document.getElementById('noResults');
+
+        function filterTickets() {
+            const selectedCategory = categoryFilter.value.toLowerCase();
+            const selectedPriority = priorityFilter.value.toLowerCase();
+            const selectedStatus = statusFilter.value.toLowerCase();
+            const searchQuery = searchInput.value.trim().toLowerCase();
+
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const categoryText = row.cells[3].textContent.trim().toLowerCase();
+                const priorityText = row.cells[4].textContent.trim().toLowerCase();
+                const statusText = row.cells[5].textContent.trim().toLowerCase();
+                const rowText = row.textContent.toLowerCase();
+
+                const matchesCategory = (selectedCategory === 'all') || (categoryText === selectedCategory);
+                const matchesPriority = (selectedPriority === 'all') || (priorityText === selectedPriority);
+                const matchesStatus = (selectedStatus === 'all') || (statusText === selectedStatus);
+                const matchesSearch = (searchQuery === '') || rowText.includes(searchQuery);
+
+                if (matchesCategory && matchesPriority && matchesStatus && matchesSearch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        categoryFilter.addEventListener('change', filterTickets);
+        priorityFilter.addEventListener('change', filterTickets);
+        statusFilter.addEventListener('change', filterTickets);
+        searchInput.addEventListener('input', filterTickets);
+    </script>
 
 </body>
 </html>
