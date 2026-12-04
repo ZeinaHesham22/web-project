@@ -1,0 +1,23 @@
+/* =========================================================
+   empDashboard.css  —  ستايل داشبورد الموظف بس
+   (كروت الإحصائيات وكارد الجدول في dashboard.css)
+   ========================================================= */
+
+/* الترحيب + زرار Create New Ticket جنب بعض */
+.welcome-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.welcome-bar .page-subtitle { margin-bottom: 0; }
+
+.btn-new-ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  width: auto;
+  white-space: nowrap;
+}
