@@ -1,7 +1,3 @@
-/* =========================================================
-   allTickets.css  —  ستايل صفحة All Tickets (تصميمك الأصلي)
-   كل حاجة جوه .tickets-container عشان ما تتعارضش مع السايدبار والـ topbar.
-   ========================================================= */
 
 .tickets-container {
     max-width: 1100px;
@@ -99,3 +95,28 @@
     text-align: center;
 }
 .btn-view:hover { background-color: #dbeafe; color: #2563eb; }
+
+.tickets-container .high,
+.tickets-container .open {
+    color: #dc2626;
+    background-color: #fee2e2;
+}
+
+.tickets-container .medium,
+.tickets-container .in-progress {
+    color: #d97706;
+    background-color: #fef3c7;
+}
+
+.tickets-container .low,
+.tickets-container .resolved {
+    color: #059669;
+    background-color: #d1fae5;
+}
+
+.no-results {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    display: none;
+}
