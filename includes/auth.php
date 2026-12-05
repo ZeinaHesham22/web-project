@@ -9,7 +9,7 @@ if (!function_exists('require_role')) {
     function require_role(string $role): void
     {
         if (!isset($_SESSION['user'])) {
-            header('Location: login.php');
+            header('Location: index.php');
             exit;
         }
         if ($_SESSION['user']['role'] !== $role) {
