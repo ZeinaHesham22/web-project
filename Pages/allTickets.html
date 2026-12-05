@@ -81,7 +81,7 @@
                 <!-- FILTERS -->
                 <div class="filters">
 
-                    <select id="categoryFilter">
+                    <select id="categoryFilter" class="form-select">
                         <option value="all">All Categories</option>
                         <option value="Software">Software</option>
                         <option value="Hardware">Hardware</option>
