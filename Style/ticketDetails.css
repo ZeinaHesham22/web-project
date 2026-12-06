@@ -1,0 +1,174 @@
+/* =========================================================
+   ticketDetails.css  —  ستايل صفحات Ticket Details (100 / 101 / 102 / 103)
+   ملف واحد للأربع صفحات. الـ sidebar والـ topbar والـ body في الملفات المشتركة.
+   ========================================================= */
+
+/* ---------- العنوان ---------- */
+.ticket-heading {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.3rem;
+}
+.ticket-heading h1 { font-size: var(--fs-lg); font-weight: 700; }
+
+.status-pill {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 20px;
+  padding: .25rem .8rem;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+/* ---------- الشبكة: التفاصيل (يمين) + الستاتس والتايم لاين ---------- */
+.ticket-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(16rem, .9fr);
+  gap: 1.3rem;
+  align-items: start;
+}
+.ticket-grid > * { min-width: 0; }
+
+.panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel h2 { font-size: var(--fs-md); font-weight: 700; margin-bottom: 1rem; }
+
+/* ---------- التفاصيل ---------- */
+.details-panel { padding: 1.3rem; }
+
+.details-list {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: .9rem 1rem;
+  font-size: var(--fs-sm);
+}
+.field-label { color: var(--text-muted); font-weight: 600; }
+.field-value { color: var(--text-dark); font-weight: 600; }
+.field-value.priority { color: var(--low-text); }
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-top: 1.4rem;
+}
+.tabs button {
+  border: 0;
+  background: transparent;
+  padding: .7rem .1rem .6rem;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.description {
+  padding: 1rem .2rem 1.3rem;
+  line-height: 1.7;
+  font-size: var(--fs-sm);
+  min-height: 5rem;
+}
+
+/* ---------- الكومنت ---------- */
+.comment-label { display: block; margin-bottom: .6rem; font-weight: 700; font-size: var(--fs-sm); }
+
+.details-panel textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  padding: .7rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  outline: none;
+}
+.details-panel textarea:focus,
+.status-panel select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 109, 255, .12);
+}
+.comment-actions { display: flex; justify-content: flex-end; margin-top: .8rem; }
+
+/* ---------- الأزرار ---------- */
+.primary-btn {
+  display: inline-block;
+  border: 0;
+  border-radius: .5rem;
+  padding: .65rem 1.3rem;
+  background: var(--primary);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background .2s;
+}
+.primary-btn:hover { background: var(--primary-hover); }
+
+/* ---------- العمود اليمين ---------- */
+.right-column { display: grid; gap: 1.3rem; }
+.status-panel, .updates-panel { padding: 1.3rem; }
+
+.status-panel select {
+  display: block;
+  width: 100%;
+  padding: .6rem .8rem;
+  margin-bottom: .8rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-dark);
+  outline: none;
+}
+.status-panel .primary-btn { display: block; width: 100%; }
+
+/* ---------- Timeline ---------- */
+.timeline { display: grid; gap: 1.2rem; }
+.timeline-item {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: .8rem;
+  position: relative;
+}
+.timeline-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  top: 2.5rem;
+  bottom: -1.2rem;
+  left: 1.1rem;
+  background: var(--border);
+}
+.timeline-avatar {
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  background: #e7f0ff;
+  color: var(--navy);
+  display: grid; place-items: center;
+  font-size: 1.1rem;
+  z-index: 1;
+}
+.timeline-item strong { display: block; font-size: var(--fs-sm); margin: .1rem 0 .25rem; }
+.timeline-item p { margin: 0 0 .25rem; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.5; }
+.timeline-item time { font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .ticket-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+  .details-panel, .status-panel, .updates-panel { padding: 1rem; }
+  .details-list { grid-template-columns: 6.5rem 1fr; gap: .7rem .6rem; }
+}
