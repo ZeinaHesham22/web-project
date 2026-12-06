@@ -44,7 +44,7 @@ if (!$isIt && strcasecmp($ticketOwner, $_SESSION['user']['name']) !== 0) {
         <section class="panel details-panel">
           <div class="details-list">
             <span class="field-label">Created By : </span><span class="field-value">Ahmed Ali (Finance)</span>
-            <span class="field-label">Assigned To : </span><span class="field-value">Omar Ibrahim (IT)</span>
+            <span class="field-label">Assigned To : </span><span class="field-value">Ahmed Hassan (IT)</span>
             <span class="field-label">Category : </span><span class="field-value">Network</span>
             <span class="field-label">Priority : </span><span class="field-value priority">High</span>
             <span class="field-label">Created At : </span><span class="field-value">2025-04-20 10:30</span>
