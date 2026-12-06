@@ -54,6 +54,6 @@ $_SESSION['user'] = [
 
 unset($_SESSION['login_error'], $_SESSION['login_email']);
 
-$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.html';
+$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.php';
 header('Location: ' . app_url($home));
 exit;

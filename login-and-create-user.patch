@@ -90,19 +90,19 @@ index 37f1833..98487ec 100644
 -        <span>IT Support System</span>
 -      </div>
 -      <nav class="nav flex-column gap-1">
--        <a class="nav-link" href="itDashboard.html"
+-        <a class="nav-link" href="itDashboard.php"
 -          ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
 -        >
--        <a class="nav-link active" href="createUser.html" aria-current="page"
+-        <a class="nav-link active" href="createUser.php" aria-current="page"
 -          ><i class="bi bi-person-plus-fill"></i><span>Create User</span></a
 -        >
--        <a class="nav-link" href="usersList.html"
+-        <a class="nav-link" href="usersList.php"
 -          ><i class="bi bi-people-fill"></i><span>All Users</span></a
 -        >
--        <a class="nav-link" href="allTickets.html"
+-        <a class="nav-link" href="allTickets.php"
 -          ><i class="bi bi-ticket-detailed-fill"></i><span>All Tickets</span></a
 -        >
--        <a class="nav-link" href="logout.html"
+-        <a class="nav-link" href="logout.php"
 -          ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
 -        >
 -      </nav>
@@ -171,7 +171,7 @@ index 37f1833..98487ec 100644
                </div>
              </div>
              <div class="form-actions">
--              <a href="itDashboard.html" class="btn-cancel">Cancel</a
+-              <a href="itDashboard.php" class="btn-cancel">Cancel</a
 +              <a href="itDashboard.php" class="btn-cancel">Cancel</a
                ><button type="submit" class="btn-primary-custom">
                  <i class="bi bi-person-plus-fill"></i> Create Account
@@ -326,7 +326,7 @@ index ac799c5..f7b0d6e 100644
 -// ========================================
 -
 -if ($_SERVER["REQUEST_METHOD"] !== "POST") {
--    header("Location:index.html");
+-    header("Location:index.php");
 +require_once __DIR__ . '/../includes/auth.php';
 +require_once __DIR__ . '/../includes/data.php';
 +
@@ -415,7 +415,7 @@ index ac799c5..f7b0d6e 100644
  
 -?>
 \ No newline at end of file
-+$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.html';
++$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.php';
 +header('Location: ' . app_url($home));
 +exit;
 diff --git a/actions/logout.php b/actions/logout.php
@@ -432,7 +432,7 @@ index 0000000..378ed5b
 +unset($_SESSION['user']);
 +session_regenerate_id(true);
 +
-+header('Location: ' . app_url('Pages/logout.html'));
++header('Location: ' . app_url('Pages/logout.php'));
 +exit;
 diff --git a/includes/auth.php b/includes/auth.php
 index 84befbe..85c4c01 100644
@@ -604,7 +604,7 @@ index d1f812c..f4d3c3e 100644
      ['itDashboard.php', 'bi-house-door-fill',      'Dashboard'],
      ['createUser.php',  'bi-person-plus-fill',     'Create User'],
 -    ['usersList.php',   'bi-people-fill',          'All Users'],
-+    ['usersList.html',  'bi-people-fill',          'All Users'],
++    ['usersList.php',  'bi-people-fill',          'All Users'],
      ['allTickets.php',  'bi-ticket-detailed-fill', 'All Tickets'],
 -    ['logout.php',      'bi-box-arrow-left',       'Logout'],
 +    ['../actions/logout.php', 'bi-box-arrow-left',  'Logout'],
@@ -1068,10 +1068,10 @@ index b4fc103..0000000
 -    }
 -}
 \ No newline at end of file
-diff --git a/login.html b/login.html
+diff --git a/login.php b/login.php
 deleted file mode 100644
 index 7f9081e..0000000
---- a/login.html
+--- a/login.php
 +++ /dev/null
 @@ -1,211 +0,0 @@
 -<!DOCTYPE html>

@@ -6,5 +6,5 @@ require_once __DIR__ . '/../includes/auth.php';
 unset($_SESSION['user']);
 session_regenerate_id(true);
 
-header('Location: ' . app_url('Pages/logout.html'));
+header('Location: ' . app_url('Pages/logout.php'));
 exit;
