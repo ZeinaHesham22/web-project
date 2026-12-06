@@ -1,3 +1,17 @@
+<?php
+require_once '../includes/auth.php';
+
+if (!isset($_SESSION['user'])) {
+    header('Location: ' . app_url('index.php'));
+    exit;
+}
+$isIt = $_SESSION['user']['role'] === 'it';
+$ticketOwner = 'Sara Mohamed';
+if (!$isIt && strcasecmp($ticketOwner, $_SESSION['user']['name']) !== 0) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,32 +25,14 @@
 </head>
 <body>
 <div class="app">
- <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
-      <span>IT Support System</span>
-    </div>
-
-    <nav class="nav flex-column gap-1">
-      <a class="nav-link active" href="itDashboard.php"><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a>
-      <a class="nav-link" href="createUser.php"><i class="bi bi-person-plus-fill"></i><span>Create User</span></a>
-      <a class="nav-link" href="usersList.php"><i class="bi bi-people-fill"></i><span>All Users</span></a>
-      <a class="nav-link" href="allTickets.php"><i class="bi bi-ticket-detailed-fill"></i><span>All Tickets</span></a>
-      <a class="nav-link" href="logout.php"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
-    </nav>
-  </aside>
+ <?php
+    $active = $isIt ? 'allTickets.php' : 'myTickets.php';
+    include $isIt ? '../includes/sidebar_it.php' : '../includes/sidebar_emp.php';
+  ?>
 
   <main class="main-content">
     
-    <header class="topbar">
-      <div class="user-info">
-        <div class="avatar">OI</div>
-        <div>
-          <div class="user-name">Omar Ibrahim</div>
-          <div class="user-role">IT Support</div>
-        </div>
-      </div>
-    </header>
+    <?php include '../includes/topbar.php'; ?>
     
     <section class="content">
       <div class="ticket-heading">
@@ -70,6 +66,7 @@
         </section>
 
         <aside class="right-column">
+          <?php if ($isIt): ?>
           <section class="panel status-panel">
             <h2>Change Status</h2>
             <select id="statusSelect" aria-label="Change ticket status">
@@ -80,6 +77,7 @@
             </select>
             <button class="primary-btn" id="updateStatus" type="button">Update Status</button>
           </section>
+          <?php endif; ?>
 
           <section class="panel updates-panel">
   <h2>Updates</h2>
@@ -129,17 +127,21 @@
 </div>
   <script>
 const statusSelect = document.getElementById('statusSelect');
-document.getElementById('updateStatus').addEventListener('click', () => {
-  document.getElementById('currentStatus').textContent = statusSelect.value;
-  alert('Ticket status updated to: ' + statusSelect.value);
-});
+const updateBtn = document.getElementById('updateStatus');
+if (statusSelect && updateBtn) {   // مش موجودين عند الموظف
+  updateBtn.addEventListener('click', () => {
+    document.getElementById('currentStatus').textContent = statusSelect.value;
+    alert('Ticket status updated to: ' + statusSelect.value);
+  });
+}
+const descriptionText = document.getElementById('tabContent').textContent.trim();
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
     button.classList.add('active');
     const content = document.getElementById('tabContent');
     content.textContent = button.dataset.tab === 'description'
-      ? 'We are facing network connectivity issues. The internet is not working on all devices in the office.'
+      ? descriptionText
       : 'Recent activity and comments for this ticket are shown in the Updates timeline on the right.';
   });
 });
@@ -155,7 +157,7 @@ document.getElementById('commentForm').addEventListener('submit', event => {
   avatar.innerHTML = '<i class="bi bi-person-fill"></i>';
   const body = document.createElement('div');
   const name = document.createElement('strong');
-  name.textContent = 'Omar Ibrahim';
+  name.textContent = <?= json_encode($_SESSION['user']['name']) ?>;
   const paragraph = document.createElement('p');
   paragraph.textContent = message;
   const time = document.createElement('time');
