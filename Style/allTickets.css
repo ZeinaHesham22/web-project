@@ -1,0 +1,122 @@
+
+.tickets-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+}
+
+.tickets-container h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.tickets-container p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* ---------- الفلاتر ---------- */
+.tickets-container .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tickets-container .filters select,
+.tickets-container .filters input {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    background-color: #fff;
+}
+
+.tickets-container .filters input {
+    flex-grow: 1;
+    min-width: 180px;
+}
+
+/* ---------- الجدول ---------- */
+.table-wrap { overflow-x: auto; }
+
+.tickets-container table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.tickets-container th,
+.tickets-container td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.tickets-container th {
+    color: #64748b;
+    font-weight: 600;
+    background-color: #f8fafc;
+}
+
+/* ---------- Badges ---------- */
+.ticket-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.high        { color: #dc2626; background-color: #fee2e2; }
+.medium      { color: #d97706; background-color: #fef3c7; }
+.low         { color: #059669; background-color: #d1fae5; }
+.open        { color: #dc2626; background-color: #fee2e2; }
+.in-progress { color: #d97706; background-color: #fef3c7; }
+.resolved    { color: #059669; background-color: #d1fae5; }
+
+/* ---------- زرار View ---------- */
+.btn-view {
+    display: inline-block;
+    background-color: #eff6ff;
+    color: #2563eb;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 13px;
+    text-align: center;
+}
+.btn-view:hover { background-color: #dbeafe; color: #2563eb; }
+
+.tickets-container .high,
+.tickets-container .open {
+    color: #dc2626;
+    background-color: #fee2e2;
+}
+
+.tickets-container .medium,
+.tickets-container .in-progress {
+    color: #d97706;
+    background-color: #fef3c7;
+}
+
+.tickets-container .low,
+.tickets-container .resolved {
+    color: #059669;
+    background-color: #d1fae5;
+}
+
+.no-results {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    display: none;
+}

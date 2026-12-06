@@ -186,28 +186,6 @@
         </section>
       </main>
     </div>
-    <script>
-      const form = document.getElementById("create-user-form");
-      const password = document.getElementById("password");
-      const confirmPassword = document.getElementById("confirm-password");
-      const feedback = document.getElementById("form-feedback");
-      function checkPasswords() {
-        confirmPassword.setCustomValidity(
-          confirmPassword.value && confirmPassword.value !== password.value
-            ? "Passwords do not match."
-            : "",
-        );
-      }
-      password.addEventListener("input", checkPasswords);
-      confirmPassword.addEventListener("input", checkPasswords);
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        checkPasswords();
-        if (!form.reportValidity()) return;
-        feedback.textContent =
-          "Form validated successfully. Account creation will be connected to the backend later.";
-        feedback.classList.add("is-visible");
-      });
-    </script>
+   <script src="JavaScript/createUser.js"></script>
   </body>
 </html>
