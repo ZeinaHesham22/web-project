@@ -157,3 +157,19 @@ if (!function_exists('add_ticket')) {
         return ['success' => true, 'message' => 'Ticket created successfully.', 'id' => $ticket['id']];
     }
 }
+
+// الـ Updates (التايم لاين) لتيكت: بتتجمع من بيانات التيكت نفسه لحد ما نوصل الداتابيز.
+if (!function_exists('get_ticket_updates')) {
+    function get_ticket_updates(array $ticket): array
+    {
+        $updates = [
+            ['by' => $ticket['user'], 'text' => 'Created the ticket', 'time' => $ticket['created_at'], 'note' => ''],
+        ];
+
+        if ($ticket['status'] !== 'Open') {
+            $updates[] = ['by' => 'Ahmed Hassan', 'text' => 'Changed status to "' . $ticket['status'] . '"', 'time' => $ticket['created_at'], 'note' => ''];
+        }
+
+        return $updates;
+    }
+}
