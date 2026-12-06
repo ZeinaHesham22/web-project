@@ -15,6 +15,54 @@ if (!function_exists('get_users')) {
     }
 }
 
+if (!function_exists('create_user')) {
+    function create_user(array $data): array
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['users'])) {
+            $_SESSION['users'] = get_users();
+        }
+
+        // Check duplicate email
+        foreach ($_SESSION['users'] as $user) {
+            if (strtolower($user['email']) === strtolower($data['email'])) {
+                return [
+                    'success' => false,
+                    'message' => 'Email already exists.'
+                ];
+            }
+
+            if ($user['employee_id'] === $data['employee_id']) {
+                return [
+                    'success' => false,
+                    'message' => 'Employee ID already exists.'
+                ];
+            }
+        }
+
+        $new_user = [
+            'id' => count($_SESSION['users']) + 1,
+            'name' => $data['full_name'],
+            'email' => $data['email'],
+            'employee_id' => $data['employee_id'],
+            'department' => $data['department'],
+            'role' => 'employee',
+            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
+            'created_at' => date('Y-m-d')
+        ];
+
+        $_SESSION['users'][] = $new_user;
+
+        return [
+            'success' => true,
+            'message' => 'User created successfully.'
+        ];
+    }
+}
+
 if (!function_exists('get_tickets')) {
     function get_tickets(): array
     {

@@ -136,23 +136,27 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Success Message (Frontend Only)
-        feedback.textContent =
-            "Form validated successfully! Backend authentication will be added later.";
-
-        feedback.classList.add("is-visible");
+        
     });
 
 
     // 5. Clear Feedback When Editing
-    form.addEventListener("input", () => {
-        feedback.classList.remove("is-visible");
-        feedback.textContent = "";
-    });
+    form.addEventListener("submit", (event) => {
 
-    form.addEventListener("change", () => {
-        feedback.classList.remove("is-visible");
-        feedback.textContent = "";
-    });
+    feedback.classList.remove("is-visible");
+
+    fullName.value = fullName.value.trim();
+    email.value = email.value.trim();
+    employeeId.value = employeeId.value.trim();
+
+    checkPasswords();
+
+    if (!form.checkValidity()) {
+        event.preventDefault();
+        form.reportValidity();
+        return;
+    }
+
+});
 
 });

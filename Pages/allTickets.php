@@ -34,12 +34,12 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
         </div>
 
         <nav class="nav flex-column gap-1">
-            <a class="nav-link" href="itDashboard.html">
+            <a class="nav-link" href="itDashboard.php">
                 <i class="bi bi-house-door-fill"></i>
                 <span>Dashboard</span>
             </a>
 
-            <a class="nav-link" href="createUser.html">
+            <a class="nav-link" href="createUser.php">
                 <i class="bi bi-person-plus-fill"></i>
                 <span>Create User</span>
             </a>

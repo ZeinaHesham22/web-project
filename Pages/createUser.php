@@ -69,7 +69,11 @@
               <span class="required-mark">*</span> are required.
             </p>
           </div>
-          <form class="create-user-form" id="create-user-form">
+          <form
+    class="create-user-form"
+    id="create-user-form"
+    action="../actions/create_user.php"
+    method="POST">
             <div class="form-grid">
               <div class="form-group">
                 <label for="full-name"
