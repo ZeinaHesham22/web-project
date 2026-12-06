@@ -89,18 +89,19 @@ if (!function_exists('get_tickets')) {
             session_start();
         }
 
-        if (!isset($_SESSION['tickets']) || !is_array($_SESSION['tickets'])) {
-            $_SESSION['tickets'] = [
-                ['id' => 103, 'title' => 'Email issue', 'user' => 'Sara Mohamed', 'category' => 'Software', 'priority' => 'High', 'status' => 'Open', 'description' => 'Cannot send or receive emails.'],
-                ['id' => 102, 'title' => 'Network issue', 'user' => 'Ahmed Ali', 'category' => 'Network', 'priority' => 'Medium', 'status' => 'In Progress', 'description' => 'VPN drops frequently.'],
-                ['id' => 101, 'title' => 'Printer not working', 'user' => 'Sara Mohamed', 'category' => 'Hardware', 'priority' => 'Low', 'status' => 'Resolved', 'description' => 'Floor 2 printer offline.'],
-                ['id' => 100, 'title' => 'Software installation', 'user' => 'Youssef Ibrahim', 'category' => 'Software', 'priority' => 'Medium', 'status' => 'Open', 'description' => 'Need office tools installed.'],
-                ['id' => 99, 'title' => 'Email not syncing', 'user' => 'Ali Rabie', 'category' => 'Software', 'priority' => 'Low', 'status' => 'Resolved', 'description' => 'Mobile mail sync delayed.'],
-                ['id' => 98, 'title' => 'Laptop is slow', 'user' => 'Fatma Ali', 'category' => 'Hardware', 'priority' => 'High', 'status' => 'In Progress', 'description' => 'High CPU usage on startup.'],
+        // 'tickets_v2' (مش 'tickets') عشان الـ session القديمة اللي من غير created_at تتجاهل لوحدها
+        if (!isset($_SESSION['tickets_v2']) || !is_array($_SESSION['tickets_v2'])) {
+            $_SESSION['tickets_v2'] = [
+                ['id' => 103, 'title' => 'Email issue',           'user' => 'Sara Mohamed',    'category' => 'Software', 'priority' => 'High',   'status' => 'Open',        'description' => 'Cannot send or receive emails.',  'created_at' => '2025-04-19 10:15'],
+                ['id' => 102, 'title' => 'Network issue',         'user' => 'Ahmed Ali',       'category' => 'Network',  'priority' => 'Medium', 'status' => 'In Progress', 'description' => 'VPN drops frequently.',         'created_at' => '2025-04-20 10:30'],
+                ['id' => 101, 'title' => 'Printer not working',   'user' => 'Sara Mohamed',    'category' => 'Hardware', 'priority' => 'Low',    'status' => 'Resolved',    'description' => 'Floor 2 printer offline.',       'created_at' => '2025-04-18 16:40'],
+                ['id' => 100, 'title' => 'Software installation', 'user' => 'Youssef Ibrahim', 'category' => 'Software', 'priority' => 'Medium', 'status' => 'Open',        'description' => 'Need office tools installed.',   'created_at' => '2025-04-17 02:20'],
+                ['id' => 99,  'title' => 'Email not syncing',     'user' => 'Ali Rabie',       'category' => 'Software', 'priority' => 'Low',    'status' => 'Resolved',    'description' => 'Mobile mail sync delayed.',      'created_at' => '2025-04-19 14:22'],
+                ['id' => 98,  'title' => 'Laptop is slow',        'user' => 'Fatma Ali',       'category' => 'Hardware', 'priority' => 'High',   'status' => 'In Progress', 'description' => 'High CPU usage on startup.',     'created_at' => '2025-04-19 11:05'],
             ];
         }
 
-        return $_SESSION['tickets'];
+        return $_SESSION['tickets_v2'];
     }
 }
 
@@ -125,5 +126,34 @@ if (!function_exists('count_by_status')) {
             $counts[$t['status']] = ($counts[$t['status']] ?? 0) + 1;
         }
         return $counts;
+    }
+}
+
+// بتضيف تيكت جديد. أي صفحة (زي createTicket) تنادي الدالة دي بدل ما تكتب في الـ session بنفسها.
+if (!function_exists('add_ticket')) {
+    function add_ticket(array $data): array
+    {
+        $tickets = get_tickets();   // بيتأكد إن التيكتس اتجهزت في الـ session
+
+        $maxId = 0;
+        foreach ($tickets as $t) {
+            $maxId = max($maxId, (int) $t['id']);
+        }
+
+        $ticket = [
+            'id'          => $maxId + 1,
+            'title'       => $data['title'],
+            'user'        => $data['user'],
+            'category'    => $data['category'],
+            'priority'    => $data['priority'],
+            'status'      => 'Open',
+            'description' => $data['description'],
+            'created_at'  => date('Y-m-d H:i'),
+        ];
+
+        // الجديد يظهر الأول في القايمة
+        array_unshift($_SESSION['tickets_v2'], $ticket);
+
+        return ['success' => true, 'message' => 'Ticket created successfully.', 'id' => $ticket['id']];
     }
 }
