@@ -1,3 +1,18 @@
+<?php
+require_once '../includes/auth.php';
+require_once '../includes/data.php';
+require_role('it');
+
+// الرسالة والقيم القديمة من actions/create_user.php (بتظهر مرة واحدة)
+$flash = $_SESSION['user_form'] ?? null;
+unset($_SESSION['user_form']);
+$old = $flash['old'] ?? [];
+
+function old_value(array $old, string $key): string
+{
+    return htmlspecialchars($old[$key] ?? '');
+}
+?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -18,39 +33,9 @@
     <link rel="stylesheet" href="../Style/createUser.css" />
   </head>
   <body>
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
-        <span>IT Support System</span>
-      </div>
-      <nav class="nav flex-column gap-1">
-        <a class="nav-link" href="itDashboard.html"
-          ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
-        >
-        <a class="nav-link active" href="createUser.html" aria-current="page"
-          ><i class="bi bi-person-plus-fill"></i><span>Create User</span></a
-        >
-        <a class="nav-link" href="usersList.html"
-          ><i class="bi bi-people-fill"></i><span>All Users</span></a
-        >
-        <a class="nav-link" href="allTickets.html"
-          ><i class="bi bi-ticket-detailed-fill"></i><span>All Tickets</span></a
-        >
-        <a class="nav-link" href="logout.html"
-          ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
-        >
-      </nav>
-    </aside>
+    <?php $active = 'createUser.php'; include '../includes/sidebar_it.php'; ?>
     <div class="main-content">
-      <header class="topbar">
-        <div class="user-info">
-          <div class="avatar">MS</div>
-          <div>
-            <div class="user-name">Mohamed Soliman</div>
-            <div class="user-role">IT Support</div>
-          </div>
-        </div>
-      </header>
+      <?php include '../includes/topbar.php'; ?>
       <main class="page-body create-user-page">
         <h1 class="page-title">Create User</h1>
         <p class="page-subtitle">
@@ -84,6 +69,7 @@
                   id="full-name"
                   name="full_name"
                   placeholder="Enter employee's full name"
+                  value="<?= old_value($old, 'full_name') ?>"
                   autocomplete="name"
                   required
                 />
@@ -97,6 +83,7 @@
                   id="email"
                   name="email"
                   placeholder="employee@company.com"
+                  value="<?= old_value($old, 'email') ?>"
                   autocomplete="email"
                   required
                 />
@@ -110,6 +97,7 @@
                   id="employee-id"
                   name="employee_id"
                   placeholder="e.g. EMP-1024"
+                  value="<?= old_value($old, 'employee_id') ?>"
                   required
                 />
               </div>
@@ -122,13 +110,13 @@
                   name="department"
                   required
                 >
-                  <option value="" selected disabled>Select department</option>
-                  <option value="IT">IT</option>
-                  <option value="HR">Human Resources</option>
-                  <option value="Finance">Finance</option>
-                  <option value="Sales">Sales</option>
-                  <option value="Operations">Operations</option>
-                  <option value="Other">Other</option>
+                  <option value="" disabled <?= empty($old['department']) ? 'selected' : '' ?>>Select department</option>
+                  <option value="IT" <?= ($old['department'] ?? '') === 'IT' ? 'selected' : '' ?>>IT</option>
+                  <option value="HR" <?= ($old['department'] ?? '') === 'HR' ? 'selected' : '' ?>>Human Resources</option>
+                  <option value="Finance" <?= ($old['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
+                  <option value="Sales" <?= ($old['department'] ?? '') === 'Sales' ? 'selected' : '' ?>>Sales</option>
+                  <option value="Operations" <?= ($old['department'] ?? '') === 'Operations' ? 'selected' : '' ?>>Operations</option>
+                  <option value="Other" <?= ($old['department'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
                 </select>
               </div>
               <div class="form-group">
@@ -175,21 +163,21 @@
               </div>
             </div>
             <div class="form-actions">
-              <a href="itDashboard.html" class="btn-cancel">Cancel</a
+              <a href="itDashboard.php" class="btn-cancel">Cancel</a
               ><button type="submit" class="btn-primary-custom">
                 <i class="bi bi-person-plus-fill"></i> Create Account
               </button>
             </div>
             <p
-              class="form-feedback"
+              class="form-feedback<?= $flash ? ' is-visible is-' . htmlspecialchars($flash['type']) : '' ?>"
               id="form-feedback"
               role="status"
               aria-live="polite"
-            ></p>
+            ><?= $flash ? htmlspecialchars($flash['message']) : '' ?></p>
           </form>
         </section>
       </main>
     </div>
-   <script src="JavaScript/createUser.js"></script>
+   <script src="../JavaScript/createUser.js"></script>
   </body>
 </html>

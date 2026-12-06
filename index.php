@@ -1,4 +1,11 @@
+<?php
+require_once __DIR__ . '/includes/auth.php';
 
+// رسالة الخطأ من actions/login.php (بتظهر مرة واحدة)
+$loginError = $_SESSION['login_error'] ?? '';
+$loginEmail = $_SESSION['login_email'] ?? '';
+unset($_SESSION['login_error'], $_SESSION['login_email']);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,6 +100,12 @@
                            id="selected-role"
                            value="employee">
 
+                    <?php if ($loginError !== ''): ?>
+                    <div class="login-error" role="alert">
+                        <?= htmlspecialchars($loginError) ?>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="form-group">
 
                         <label for="email">Email Address</label>
@@ -102,6 +115,7 @@
                                name="email"
                                class="login-input"
                                placeholder="Enter your email"
+                               value="<?= htmlspecialchars($loginEmail) ?>"
                                autocomplete="username"
                                required>
 
