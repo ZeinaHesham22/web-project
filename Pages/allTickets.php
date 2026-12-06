@@ -187,7 +187,7 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="../Scripts/allTickets.js"></script>
+    <script src="../JavaScript/allTickets.js"></script>
 
 </body>
 </html>

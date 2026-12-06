@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="../Style/style.css" />
     <link rel="stylesheet" href="../Style/layout.css" />
     <link rel="stylesheet" href="../Style/components.css" />
-    <link rel="stylesheet" href="../Style/myTickets.css" />
     <style>
       .table-card {
         padding: 0;
