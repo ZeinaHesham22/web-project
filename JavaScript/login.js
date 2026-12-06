@@ -57,32 +57,24 @@ const emailInput = document.getElementById("email");
 
 loginForm.addEventListener("submit", (event) => {
 
-    event.preventDefault();
-
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
-    // Check empty fields
     if (email === "" || password.trim() === "") {
+        event.preventDefault();
         alert("Please enter your email and password.");
         return;
     }
 
-    // Check email format
     if (!emailInput.checkValidity()) {
+        event.preventDefault();
         alert("Please enter a valid email address.");
         emailInput.focus();
         return;
     }
 
-    // Frontend prototype only
-    alert(
-        "Input validation successful!\n" +
-        "Selected Role: " + selectedRole.value +
-        "\nBackend authentication will be added later."
-    );
+    // Allow form submission to PHP
 });
-
 
 // ========================================
 // 4. Forgot Password
