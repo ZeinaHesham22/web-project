@@ -1,3 +1,6 @@
+<?php
+$status = isset($_GET['status']) ? trim($_GET['status']) : '';
+?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -256,5 +259,22 @@
       statusFilter.addEventListener("change", filterTickets);
       searchInput.addEventListener("input", filterTickets);
     </script>
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const getStatus = <?php echo json_encode($status); ?>;
+    const statusSelect = document.getElementById("statusFilter");
+
+    if (getStatus && statusSelect) {
+      const matchedOption = Array.from(statusSelect.options).find(
+        opt => opt.value.toLowerCase() === getStatus.toLowerCase()
+      );
+
+      if (matchedOption) {
+        statusSelect.value = matchedOption.value;
+        statusSelect.dispatchEvent(new Event("change"));
+      }
+    }
+  });
+</script>
   </body>
 </html>
