@@ -1,0 +1,1288 @@
+diff --git a/JavaScript/createUser.js b/JavaScript/createUser.js
+index 5e9d538..ff81c6d 100644
+--- a/JavaScript/createUser.js
++++ b/JavaScript/createUser.js
+@@ -79,10 +79,16 @@ document.addEventListener("DOMContentLoaded", () => {
+     addPasswordToggle(confirmPassword);
+ 
+ 
+-    // 4. Form Validation
+-    form.addEventListener("submit", (event) => {
++    // 4. Clear Custom Messages While Editing
++    [fullName, email, employeeId, department, password].forEach((field) => {
++        field.addEventListener("input", () => field.setCustomValidity(""));
++        field.addEventListener("change", () => field.setCustomValidity(""));
++    });
+ 
+-        event.preventDefault();
++
++    // 5. Form Validation
++    // لو كله سليم الفورم بيتبعت لـ actions/create_user.php (من غير preventDefault)
++    form.addEventListener("submit", (event) => {
+ 
+         feedback.classList.remove("is-visible");
+ 
+@@ -131,32 +137,10 @@ document.addEventListener("DOMContentLoaded", () => {
+         // Validate Confirm Password
+         checkPasswords();
+ 
+-        // Check Form
++        // Stop only when something is invalid
+         if (!form.reportValidity()) {
+-            return;
++            event.preventDefault();
+         }
+-
+-        
+     });
+ 
+-
+-    // 5. Clear Feedback When Editing
+-    form.addEventListener("submit", (event) => {
+-
+-    feedback.classList.remove("is-visible");
+-
+-    fullName.value = fullName.value.trim();
+-    email.value = email.value.trim();
+-    employeeId.value = employeeId.value.trim();
+-
+-    checkPasswords();
+-
+-    if (!form.checkValidity()) {
+-        event.preventDefault();
+-        form.reportValidity();
+-        return;
+-    }
+-
+-});
+-
+ });
+diff --git a/Pages/createUser.php b/Pages/createUser.php
+index 37f1833..98487ec 100644
+--- a/Pages/createUser.php
++++ b/Pages/createUser.php
+@@ -1,3 +1,18 @@
++<?php
++require_once '../includes/auth.php';
++require_once '../includes/data.php';
++require_role('it');
++
++// الرسالة والقيم القديمة من actions/create_user.php (بتظهر مرة واحدة)
++$flash = $_SESSION['user_form'] ?? null;
++unset($_SESSION['user_form']);
++$old = $flash['old'] ?? [];
++
++function old_value(array $old, string $key): string
++{
++    return htmlspecialchars($old[$key] ?? '');
++}
++?>
+ <!doctype html>
+ <html lang="en">
+   <head>
+@@ -18,39 +33,9 @@
+     <link rel="stylesheet" href="../Style/createUser.css" />
+   </head>
+   <body>
+-    <aside class="sidebar">
+-      <div class="brand">
+-        <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
+-        <span>IT Support System</span>
+-      </div>
+-      <nav class="nav flex-column gap-1">
+-        <a class="nav-link" href="itDashboard.html"
+-          ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
+-        >
+-        <a class="nav-link active" href="createUser.html" aria-current="page"
+-          ><i class="bi bi-person-plus-fill"></i><span>Create User</span></a
+-        >
+-        <a class="nav-link" href="usersList.html"
+-          ><i class="bi bi-people-fill"></i><span>All Users</span></a
+-        >
+-        <a class="nav-link" href="allTickets.html"
+-          ><i class="bi bi-ticket-detailed-fill"></i><span>All Tickets</span></a
+-        >
+-        <a class="nav-link" href="logout.html"
+-          ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
+-        >
+-      </nav>
+-    </aside>
++    <?php $active = 'createUser.php'; include '../includes/sidebar_it.php'; ?>
+     <div class="main-content">
+-      <header class="topbar">
+-        <div class="user-info">
+-          <div class="avatar">MS</div>
+-          <div>
+-            <div class="user-name">Mohamed Soliman</div>
+-            <div class="user-role">IT Support</div>
+-          </div>
+-        </div>
+-      </header>
++      <?php include '../includes/topbar.php'; ?>
+       <main class="page-body create-user-page">
+         <h1 class="page-title">Create User</h1>
+         <p class="page-subtitle">
+@@ -84,6 +69,7 @@
+                   id="full-name"
+                   name="full_name"
+                   placeholder="Enter employee's full name"
++                  value="<?= old_value($old, 'full_name') ?>"
+                   autocomplete="name"
+                   required
+                 />
+@@ -97,6 +83,7 @@
+                   id="email"
+                   name="email"
+                   placeholder="employee@company.com"
++                  value="<?= old_value($old, 'email') ?>"
+                   autocomplete="email"
+                   required
+                 />
+@@ -110,6 +97,7 @@
+                   id="employee-id"
+                   name="employee_id"
+                   placeholder="e.g. EMP-1024"
++                  value="<?= old_value($old, 'employee_id') ?>"
+                   required
+                 />
+               </div>
+@@ -122,13 +110,13 @@
+                   name="department"
+                   required
+                 >
+-                  <option value="" selected disabled>Select department</option>
+-                  <option value="IT">IT</option>
+-                  <option value="HR">Human Resources</option>
+-                  <option value="Finance">Finance</option>
+-                  <option value="Sales">Sales</option>
+-                  <option value="Operations">Operations</option>
+-                  <option value="Other">Other</option>
++                  <option value="" disabled <?= empty($old['department']) ? 'selected' : '' ?>>Select department</option>
++                  <option value="IT" <?= ($old['department'] ?? '') === 'IT' ? 'selected' : '' ?>>IT</option>
++                  <option value="HR" <?= ($old['department'] ?? '') === 'HR' ? 'selected' : '' ?>>Human Resources</option>
++                  <option value="Finance" <?= ($old['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
++                  <option value="Sales" <?= ($old['department'] ?? '') === 'Sales' ? 'selected' : '' ?>>Sales</option>
++                  <option value="Operations" <?= ($old['department'] ?? '') === 'Operations' ? 'selected' : '' ?>>Operations</option>
++                  <option value="Other" <?= ($old['department'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
+                 </select>
+               </div>
+               <div class="form-group">
+@@ -175,21 +163,21 @@
+               </div>
+             </div>
+             <div class="form-actions">
+-              <a href="itDashboard.html" class="btn-cancel">Cancel</a
++              <a href="itDashboard.php" class="btn-cancel">Cancel</a
+               ><button type="submit" class="btn-primary-custom">
+                 <i class="bi bi-person-plus-fill"></i> Create Account
+               </button>
+             </div>
+             <p
+-              class="form-feedback"
++              class="form-feedback<?= $flash ? ' is-visible is-' . htmlspecialchars($flash['type']) : '' ?>"
+               id="form-feedback"
+               role="status"
+               aria-live="polite"
+-            ></p>
++            ><?= $flash ? htmlspecialchars($flash['message']) : '' ?></p>
+           </form>
+         </section>
+       </main>
+     </div>
+-   <script src="JavaScript/createUser.js"></script>
++   <script src="../JavaScript/createUser.js"></script>
+   </body>
+ </html>
+diff --git a/Pages/itDashboard.php b/Pages/itDashboard.php
+index 482070d..cb0ff02 100644
+--- a/Pages/itDashboard.php
++++ b/Pages/itDashboard.php
+@@ -1,7 +1,7 @@
+ <?php
+ require_once '../includes/auth.php';
+ require_once '../includes/data.php';
+-// require_role('it');   // فعّليها لما اللوجين يشتغل
++require_role('it');
+ 
+ $tickets = get_tickets();
+ $counts  = count_by_status($tickets);
+diff --git a/Style/createUser.css b/Style/createUser.css
+index 90d823c..2693654 100644
+--- a/Style/createUser.css
++++ b/Style/createUser.css
+@@ -21,3 +21,4 @@
+ .create-user-form .form-feedback { display: none; margin: 1rem 0 0; padding: .75rem 1rem; border-radius: .5rem; background: #e3f6ea; color: #1f7a43; font-size: var(--fs-sm); }
+ .create-user-form .form-feedback.is-visible { display: block; }
+ @media (max-width: 767.98px) { .create-user-card { max-width: 100%; } .create-user-form { padding: 1rem; } .create-user-form .form-grid { grid-template-columns: minmax(0,1fr); gap: 1rem; } .create-user-card .card-head { padding: 1rem; } .create-user-form .form-actions { flex-wrap: wrap; } }
++.create-user-form .form-feedback.is-error { background: #fdecea; color: #b3261e; }
+diff --git a/Style/login.css b/Style/login.css
+index ba97250..6c4843f 100644
+--- a/Style/login.css
++++ b/Style/login.css
+@@ -363,4 +363,14 @@
+     .login-header p { font-size: .88rem; }
+ 
+     .role-selector { margin-bottom: 1.2rem; }
+-}
+\ No newline at end of file
++}
++
++/* Login error message (shown by index.php) */
++.login-error {
++    margin-bottom: 1rem;
++    padding: .75rem 1rem;
++    border-radius: .5rem;
++    background: #fdecea;
++    color: #b3261e;
++    font-size: .9rem;
++}
+diff --git a/actions/create_user.php b/actions/create_user.php
+index e69de29..09a6eea 100644
+--- a/actions/create_user.php
++++ b/actions/create_user.php
+@@ -0,0 +1,65 @@
++<?php
++require_once __DIR__ . '/../includes/auth.php';
++require_once __DIR__ . '/../includes/data.php';
++
++// الـ IT بس هما اللي يقدروا يعملوا يوزر
++require_role('it');
++
++$back = app_url('Pages/createUser.php');
++
++if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
++    header('Location: ' . $back);
++    exit;
++}
++
++// بيحفظ الرسالة + القيم القديمة (من غير الباسورد) وبيرجّع للفورم
++function user_form_redirect(string $type, string $message, array $old, string $back): void
++{
++    unset($old['password'], $old['confirm_password']);
++    $_SESSION['user_form'] = ['type' => $type, 'message' => $message, 'old' => $old];
++    header('Location: ' . $back);
++    exit;
++}
++
++$data = [
++    'full_name'        => trim($_POST['full_name'] ?? ''),
++    'email'            => trim($_POST['email'] ?? ''),
++    'employee_id'      => trim($_POST['employee_id'] ?? ''),
++    'department'       => $_POST['department'] ?? '',
++    'password'         => $_POST['password'] ?? '',
++    'confirm_password' => $_POST['confirm_password'] ?? '',
++];
++
++$departments = ['IT', 'HR', 'Finance', 'Sales', 'Operations', 'Other'];
++
++if ($data['full_name'] === '' || mb_strlen($data['full_name']) > 100) {
++    user_form_redirect('error', 'Please enter a valid full name.', $data, $back);
++}
++
++if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
++    user_form_redirect('error', 'Please enter a valid work email.', $data, $back);
++}
++
++if (!preg_match('/^[A-Za-z0-9_-]{2,20}$/', $data['employee_id'])) {
++    user_form_redirect('error', 'Employee ID must be 2-20 characters (letters, numbers, - or _).', $data, $back);
++}
++
++if (!in_array($data['department'], $departments, true)) {
++    user_form_redirect('error', 'Please select a department.', $data, $back);
++}
++
++if (strlen($data['password']) < 8) {
++    user_form_redirect('error', 'Password must contain at least 8 characters.', $data, $back);
++}
++
++if ($data['password'] !== $data['confirm_password']) {
++    user_form_redirect('error', 'Passwords do not match.', $data, $back);
++}
++
++$result = create_user($data);
++
++if ($result['success']) {
++    user_form_redirect('success', 'User "' . $data['full_name'] . '" created successfully.', [], $back);
++}
++
++user_form_redirect('error', $result['message'], $data, $back);
+diff --git a/actions/login.php b/actions/login.php
+index ac799c5..f7b0d6e 100644
+--- a/actions/login.php
++++ b/actions/login.php
+@@ -1,65 +1,59 @@
+ <?php
+-
+-// ========================================
+-// 1. Enable Error Reporting (Development)
+-// ========================================
+-
+-ini_set('display_errors', 1);
+-error_reporting(E_ALL);
+-
+-
+-// ========================================
+-// 2. Check Request Method
+-// ========================================
+-
+-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+-    header("Location:index.html");
++require_once __DIR__ . '/../includes/auth.php';
++require_once __DIR__ . '/../includes/data.php';
++
++// بيرجّع المستخدم لصفحة اللوجين ومعاه رسالة الخطأ (بتتعرض في index.php)
++function login_fail(string $message, string $email = ''): void
++{
++    $_SESSION['login_error'] = $message;
++    $_SESSION['login_email'] = $email;
++    header('Location: ' . app_url('index.php'));
+     exit;
+ }
+ 
+-
+-// ========================================
+-// 3. Get Form Data
+-// ========================================
+-
+-$email = trim($_POST["email"] ?? "");
+-$password = $_POST["password"] ?? "";
+-$role = $_POST["role"] ?? "";
+-
+-
+-// ========================================
+-// 4. Validate Empty Fields
+-// ========================================
+-
+-if ($email === "" || $password === "" || $role === "") {
+-    exit("Please fill in all fields.");
++if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
++    header('Location: ' . app_url('index.php'));
++    exit;
+ }
+ 
++$email    = trim($_POST['email'] ?? '');
++$password = $_POST['password'] ?? '';
++$role     = $_POST['role'] ?? '';
+ 
+-// ========================================
+-// 5. Validate Email
+-// ========================================
++if ($email === '' || $password === '' || $role === '') {
++    login_fail('Please fill in all fields.', $email);
++}
+ 
+ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+-    exit("Invalid email address.");
++    login_fail('Invalid email address.', $email);
+ }
+ 
++if (!in_array($role, ['employee', 'it'], true)) {
++    login_fail('Invalid user role.', $email);
++}
+ 
+-// ========================================
+-// 6. Validate Role
+-// ========================================
++// Authentication (بيانات الـ session لحد ما نوصل الداتابيز)
++$user = find_user_by_email($email);
+ 
+-if (!in_array($role, ["employee", "it"], true)) {
+-    exit("Invalid user role.");
++// رسالة واحدة لكل الحالات عشان منقولش للي بيخمّن إيه الغلط بالظبط
++if ($user === null || $user['role'] !== $role || !password_verify($password, $user['password'])) {
++    login_fail('Incorrect email, password or role.', $email);
+ }
+ 
++// نجح اللوجين
++session_regenerate_id(true);
+ 
+-// ========================================
+-// 7. Authentication
+-// ========================================
+-
+-// Database authentication will be added later.
++$_SESSION['user'] = [
++    'id'          => $user['id'],
++    'employee_id' => $user['employee_id'] ?? '',
++    'name'        => $user['name'],
++    'email'       => $user['email'],
++    'department'  => $user['department'],
++    'role'        => $user['role'],
++];
+ 
+-echo "Input validation successful!";
++unset($_SESSION['login_error'], $_SESSION['login_email']);
+ 
+-?>
+\ No newline at end of file
++$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.html';
++header('Location: ' . app_url($home));
++exit;
+diff --git a/actions/logout.php b/actions/logout.php
+new file mode 100644
+index 0000000..378ed5b
+--- /dev/null
++++ b/actions/logout.php
+@@ -0,0 +1,10 @@
++<?php
++require_once __DIR__ . '/../includes/auth.php';
++
++// بيمسح اللوجين بس. بيانات المستخدمين والتذاكر التجريبية متخزنة في نفس الـ session،
++// فلو عايزين نحتفظ بيها بعد الخروج نشيل بس $_SESSION['user'] بدل ما نقفل الـ session كلها.
++unset($_SESSION['user']);
++session_regenerate_id(true);
++
++header('Location: ' . app_url('Pages/logout.html'));
++exit;
+diff --git a/includes/auth.php b/includes/auth.php
+index 84befbe..85c4c01 100644
+--- a/includes/auth.php
++++ b/includes/auth.php
+@@ -5,11 +5,28 @@ if (session_status() === PHP_SESSION_NONE) {
+     session_start();
+ }
+ 
++// بيرجّع مسار من جذر المشروع شغّال من أي فولدر، حتى لو المشروع جوه فولدر فرعي (مثلاً /web-project/).
++// مثال:  header('Location: ' . app_url('index.php'));
++if (!function_exists('app_url')) {
++    function app_url(string $path = ''): string
++    {
++        $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
++        $appRoot = realpath(__DIR__ . '/..') ?: '';
++
++        $base = '';
++        if ($docRoot !== '' && stripos($appRoot, $docRoot) === 0) {
++            $base = str_replace('\\', '/', substr($appRoot, strlen($docRoot)));
++        }
++
++        return rtrim($base, '/') . '/' . ltrim($path, '/');
++    }
++}
++
+ if (!function_exists('require_role')) {
+     function require_role(string $role): void
+     {
+         if (!isset($_SESSION['user'])) {
+-            header('Location: index.php');
++            header('Location: ' . app_url('index.php'));
+             exit;
+         }
+         if ($_SESSION['user']['role'] !== $role) {
+@@ -17,4 +34,4 @@ if (!function_exists('require_role')) {
+             exit('Forbidden');
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/includes/data.php b/includes/data.php
+index af0efe0..cf25d43 100644
+--- a/includes/data.php
++++ b/includes/data.php
+@@ -5,61 +5,80 @@
+ if (!function_exists('get_users')) {
+     function get_users(): array
+     {
++        // بيانات تجريبية (الباسورد هنا plain)، وبتتعمل لها hash أول ما تتحط في الـ session - شوفي session_users()
+         return [
+-            ['id' => 1, 'name' => 'Ahmed Hassan', 'email' => 'ahmed@company.com', 'department' => 'IT',        'role' => 'it',       'password' => '1234', 'created_at' => '2025-04-10'],
+-            ['id' => 2, 'name' => 'Sara Mohamed', 'email' => 'sara@company.com',  'department' => 'HR',        'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-11'],
+-            ['id' => 3, 'name' => 'Ali Rabie',    'email' => 'ali@company.com',   'department' => 'Finance',   'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-12'],
+-            ['id' => 4, 'name' => 'Fatma Ali',    'email' => 'fatma@company.com', 'department' => 'Marketing', 'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-13'],
+-            ['id' => 5, 'name' => 'Omar Khaled',  'email' => 'omar@company.com',  'department' => 'Sales',     'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-14'],
++            ['id' => 1, 'employee_id' => 'EMP-1001', 'name' => 'Ahmed Hassan', 'email' => 'ahmed@company.com', 'department' => 'IT',        'role' => 'it',       'password' => '1234', 'created_at' => '2025-04-10'],
++            ['id' => 2, 'employee_id' => 'EMP-1002', 'name' => 'Sara Mohamed', 'email' => 'sara@company.com',  'department' => 'HR',        'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-11'],
++            ['id' => 3, 'employee_id' => 'EMP-1003', 'name' => 'Ali Rabie',    'email' => 'ali@company.com',   'department' => 'Finance',   'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-12'],
++            ['id' => 4, 'employee_id' => 'EMP-1004', 'name' => 'Fatma Ali',    'email' => 'fatma@company.com', 'department' => 'Marketing', 'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-13'],
++            ['id' => 5, 'employee_id' => 'EMP-1005', 'name' => 'Omar Khaled',  'email' => 'omar@company.com',  'department' => 'Sales',     'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-14'],
+         ];
+     }
+ }
+ 
+-if (!function_exists('create_user')) {
+-    function create_user(array $data): array
++// كل المستخدمين (التجريبيين + اللي اتعملوا من Create User). متخزنين في الـ session لحد ما نوصل الداتابيز.
++if (!function_exists('session_users')) {
++    function session_users(): array
+     {
+         if (session_status() === PHP_SESSION_NONE) {
+             session_start();
+         }
+ 
+-        if (!isset($_SESSION['users'])) {
+-            $_SESSION['users'] = get_users();
++        if (!isset($_SESSION['users']) || !is_array($_SESSION['users'])) {
++            $_SESSION['users'] = array_map(function (array $u): array {
++                $u['password'] = password_hash($u['password'], PASSWORD_DEFAULT);
++                return $u;
++            }, get_users());
+         }
+ 
+-        // Check duplicate email
+-        foreach ($_SESSION['users'] as $user) {
+-            if (strtolower($user['email']) === strtolower($data['email'])) {
+-                return [
+-                    'success' => false,
+-                    'message' => 'Email already exists.'
+-                ];
++        return $_SESSION['users'];
++    }
++}
++
++if (!function_exists('find_user_by_email')) {
++    function find_user_by_email(string $email): ?array
++    {
++        foreach (session_users() as $user) {
++            if (strcasecmp($user['email'], $email) === 0) {
++                return $user;
+             }
++        }
++        return null;
++    }
++}
+ 
+-            if ($user['employee_id'] === $data['employee_id']) {
+-                return [
+-                    'success' => false,
+-                    'message' => 'Employee ID already exists.'
+-                ];
++if (!function_exists('create_user')) {
++    function create_user(array $data): array
++    {
++        $users = session_users();
++
++        foreach ($users as $user) {
++            if (strcasecmp($user['email'], $data['email']) === 0) {
++                return ['success' => false, 'message' => 'Email already exists.'];
++            }
++
++            if (strcasecmp($user['employee_id'] ?? '', $data['employee_id']) === 0) {
++                return ['success' => false, 'message' => 'Employee ID already exists.'];
+             }
+         }
+ 
+-        $new_user = [
+-            'id' => count($_SESSION['users']) + 1,
+-            'name' => $data['full_name'],
+-            'email' => $data['email'],
++        $maxId = 0;
++        foreach ($users as $user) {
++            $maxId = max($maxId, (int) $user['id']);
++        }
++
++        $_SESSION['users'][] = [
++            'id'          => $maxId + 1,
+             'employee_id' => $data['employee_id'],
+-            'department' => $data['department'],
+-            'role' => 'employee',
+-            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
+-            'created_at' => date('Y-m-d')
++            'name'        => $data['full_name'],
++            'email'       => $data['email'],
++            'department'  => $data['department'],
++            'role'        => 'employee',
++            'password'    => password_hash($data['password'], PASSWORD_DEFAULT),
++            'created_at'  => date('Y-m-d'),
+         ];
+ 
+-        $_SESSION['users'][] = $new_user;
+-
+-        return [
+-            'success' => true,
+-            'message' => 'User created successfully.'
+-        ];
++        return ['success' => true, 'message' => 'User created successfully.'];
+     }
+ }
+ 
+diff --git a/includes/sidebar_it.php b/includes/sidebar_it.php
+index d1f812c..f4d3c3e 100644
+--- a/includes/sidebar_it.php
++++ b/includes/sidebar_it.php
+@@ -5,9 +5,9 @@ $active = $active ?? '';
+ $links = [
+     ['itDashboard.php', 'bi-house-door-fill',      'Dashboard'],
+     ['createUser.php',  'bi-person-plus-fill',     'Create User'],
+-    ['usersList.php',   'bi-people-fill',          'All Users'],
++    ['usersList.html',  'bi-people-fill',          'All Users'],
+     ['allTickets.php',  'bi-ticket-detailed-fill', 'All Tickets'],
+-    ['logout.php',      'bi-box-arrow-left',       'Logout'],
++    ['../actions/logout.php', 'bi-box-arrow-left',  'Logout'],
+ ];
+ ?>
+ <aside class="sidebar">
+diff --git a/index.php b/index.php
+index e537bc0..11fcd07 100644
+--- a/index.php
++++ b/index.php
+@@ -1,4 +1,11 @@
+-
++<?php
++require_once __DIR__ . '/includes/auth.php';
++
++// رسالة الخطأ من actions/login.php (بتظهر مرة واحدة)
++$loginError = $_SESSION['login_error'] ?? '';
++$loginEmail = $_SESSION['login_email'] ?? '';
++unset($_SESSION['login_error'], $_SESSION['login_email']);
++?>
+ <!DOCTYPE html>
+ <html lang="en">
+ <head>
+@@ -93,6 +100,12 @@
+                            id="selected-role"
+                            value="employee">
+ 
++                    <?php if ($loginError !== ''): ?>
++                    <div class="login-error" role="alert">
++                        <?= htmlspecialchars($loginError) ?>
++                    </div>
++                    <?php endif; ?>
++
+                     <div class="form-group">
+ 
+                         <label for="email">Email Address</label>
+@@ -102,6 +115,7 @@
+                                name="email"
+                                class="login-input"
+                                placeholder="Enter your email"
++                               value="<?= htmlspecialchars($loginEmail) ?>"
+                                autocomplete="username"
+                                required>
+ 
+diff --git a/login.css b/login.css
+deleted file mode 100644
+index b4fc103..0000000
+--- a/login.css
++++ /dev/null
+@@ -1,412 +0,0 @@
+-/* ========================================
+-   Login Page
+-   Uses the existing project design system
+-======================================== */
+-
+-.login-page {
+-    min-height: 100vh;
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    padding: 2rem;
+-    background: var(--page-bg);
+-}
+-
+-.login-container {
+-    width: 100%;
+-    max-width: 120rem;
+-    min-height: 84vh;
+-    display: grid;
+-    grid-template-columns: 1fr 1.1fr;
+-    background: var(--card-bg);
+-    border: 1px solid var(--border);
+-    border-radius: var(--radius);
+-    box-shadow: var(--shadow);
+-    overflow: hidden;
+-}
+-
+-
+-/* ========================================
+-   Left Welcome Panel
+-======================================== */
+-
+-.welcome-panel {
+-    background: linear-gradient(
+-        145deg,
+-        var(--navy),
+-        var(--navy-dark)
+-    );
+-
+-    color: #ffffff;
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    padding: 3rem;
+-    text-align: center;
+-}
+-
+-.welcome-content {
+-    width: 100%;
+-    max-width: 38rem;
+-    display: flex;
+-    flex-direction: column;
+-    align-items: center;
+-}
+-
+-.welcome-logo {
+-    font-size: 6rem;
+-    line-height: 1;
+-    margin-bottom: 2.5rem;
+-    color: #ffffff;
+-}
+-
+-.welcome-content h1 {
+-    color: #ffffff;
+-    font-size: 3.2rem;
+-    font-weight: 700;
+-    margin-bottom: 1rem;
+-}
+-
+-.welcome-tagline {
+-    color: #c6d9f6;
+-    font-size: 1.6rem;
+-    margin-bottom: 3rem;
+-}
+-
+-
+-/* Illustration */
+-
+-.welcome-illustration {
+-    position: relative;
+-    width: 100%;
+-    height: 23rem;
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    margin: 1rem 0 2rem;
+-    color: var(--primary);
+-}
+-
+-.welcome-illustration .bi-laptop {
+-    font-size: 18rem;
+-    color: #397dff;
+-    filter: drop-shadow(0 0 1.5rem rgba(26, 109, 255, 0.2));
+-}
+-
+-.gear-one,
+-.gear-two,
+-.connection-icon {
+-    position: absolute;
+-    color: #78a7ff;
+-}
+-
+-.gear-one {
+-    font-size: 5rem;
+-    top: 5rem;
+-    left: 48%;
+-    transform: translateX(-50%);
+-}
+-
+-.gear-two {
+-    font-size: 4rem;
+-    bottom: 3rem;
+-    right: 17%;
+-}
+-
+-.connection-icon {
+-    font-size: 3rem;
+-    right: 10%;
+-    top: 5rem;
+-    opacity: 0.8;
+-}
+-
+-.welcome-footer {
+-    color: #c6d9f6;
+-    font-size: 1.3rem;
+-    font-weight: 600;
+-    margin-top: 1rem;
+-}
+-
+-.welcome-footer span {
+-    margin: 0 0.7rem;
+-    color: #78a7ff;
+-}
+-
+-
+-/* ========================================
+-   Right Login Panel
+-======================================== */
+-
+-.login-panel {
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    padding: 4rem;
+-    background: var(--card-bg);
+-}
+-
+-.login-form-container {
+-    width: 100%;
+-    max-width: 55rem;
+-}
+-
+-.login-header {
+-    margin-bottom: 2.8rem;
+-}
+-
+-.login-header h2 {
+-    color: var(--text-dark);
+-    font-size: 2.5rem;
+-    font-weight: 700;
+-    margin-bottom: 0.8rem;
+-}
+-
+-.login-header p {
+-    color: var(--text-muted);
+-    font-size: 1.35rem;
+-}
+-
+-
+-/* ========================================
+-   Role Selector
+-======================================== */
+-
+-.role-selector {
+-    display: grid;
+-    grid-template-columns: 1fr 1fr;
+-    gap: 1rem;
+-    margin-bottom: 3rem;
+-}
+-
+-.role-option {
+-    min-height: 4.8rem;
+-    padding: 1rem;
+-    border: 1px solid var(--border);
+-    border-radius: 0.6rem;
+-    background: #ffffff;
+-    color: var(--text-muted);
+-    font-family: inherit;
+-    font-size: 1.3rem;
+-    font-weight: 600;
+-    cursor: pointer;
+-    transition: background 0.2s, color 0.2s, border-color 0.2s;
+-}
+-
+-.role-option:hover {
+-    border-color: var(--primary);
+-    color: var(--primary);
+-}
+-
+-.role-option.active {
+-    background: var(--primary);
+-    border-color: var(--primary);
+-    color: #ffffff;
+-}
+-
+-.role-option:focus-visible,
+-.login-button:focus-visible,
+-.password-toggle:focus-visible {
+-    outline: 2px solid var(--primary);
+-    outline-offset: 3px;
+-}
+-
+-
+-/* ========================================
+-   Form Fields
+-======================================== */
+-
+-.login-form {
+-    width: 100%;
+-}
+-
+-.form-group {
+-    margin-bottom: 2.4rem;
+-}
+-
+-.form-group label {
+-    display: block;
+-    color: var(--text-dark);
+-    font-size: 1.3rem;
+-    font-weight: 600;
+-    margin-bottom: 0.8rem;
+-}
+-
+-.login-input {
+-    display: block;
+-    width: 100%;
+-    min-height: 4.8rem;
+-    padding: 1rem 1.4rem;
+-    border: 1px solid var(--border);
+-    border-radius: 0.6rem;
+-    background: #ffffff;
+-    color: var(--text-dark);
+-    font-family: inherit;
+-    font-size: 1.3rem;
+-    outline: none;
+-    transition: border-color 0.2s, box-shadow 0.2s;
+-}
+-
+-.login-input::placeholder {
+-    color: #9aa8bb;
+-}
+-
+-.login-input:focus {
+-    border-color: var(--primary);
+-    box-shadow: 0 0 0 3px rgba(26, 109, 255, 0.12);
+-}
+-
+-
+-/* Password Field */
+-
+-.password-wrapper {
+-    position: relative;
+-}
+-
+-.password-wrapper .login-input {
+-    padding-right: 4.5rem;
+-}
+-
+-.password-toggle {
+-    position: absolute;
+-    top: 50%;
+-    right: 1.2rem;
+-    transform: translateY(-50%);
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
+-    border: 0;
+-    background: transparent;
+-    color: var(--text-muted);
+-    font-size: 1.7rem;
+-    cursor: pointer;
+-    padding: 0.4rem;
+-}
+-
+-.password-toggle:hover {
+-    color: var(--primary);
+-}
+-
+-
+-/* ========================================
+-   Login Button
+-======================================== */
+-
+-.login-button {
+-    width: 100%;
+-    min-height: 4.8rem;
+-    padding: 1rem;
+-    border: 0;
+-    border-radius: 0.6rem;
+-    background: var(--primary);
+-    color: #ffffff;
+-    font-family: inherit;
+-    font-size: 1.4rem;
+-    font-weight: 600;
+-    cursor: pointer;
+-    transition: background 0.2s;
+-}
+-
+-.login-button:hover {
+-    background: var(--primary-hover);
+-}
+-
+-
+-/* Forgot Password */
+-
+-.forgot-password {
+-    text-align: center;
+-    margin-top: 2rem;
+-}
+-
+-.forgot-password a {
+-    color: var(--primary);
+-    font-size: 1.3rem;
+-    font-weight: 600;
+-    text-decoration: none;
+-}
+-
+-.forgot-password a:hover {
+-    color: var(--primary-hover);
+-    text-decoration: underline;
+-}
+-
+-
+-/* ========================================
+-   Responsive Layout
+-======================================== */
+-
+-@media (max-width: 767.98px) {
+-
+-    .login-page {
+-        padding: 1.2rem;
+-        align-items: flex-start;
+-    }
+-
+-    .login-container {
+-        grid-template-columns: 1fr;
+-        min-height: auto;
+-    }
+-
+-    .welcome-panel {
+-        padding: 3rem 2rem;
+-    }
+-
+-    .welcome-logo {
+-        font-size: 4rem;
+-        margin-bottom: 1.5rem;
+-    }
+-
+-    .welcome-content h1 {
+-        font-size: 2.4rem;
+-    }
+-
+-    .welcome-tagline {
+-        font-size: 1.3rem;
+-        margin-bottom: 1rem;
+-    }
+-
+-    .welcome-illustration {
+-        height: 10rem;
+-        margin: 0.5rem 0;
+-    }
+-
+-    .welcome-illustration .bi-laptop {
+-        font-size: 8rem;
+-    }
+-
+-    .gear-one {
+-        font-size: 2.5rem;
+-        top: 2rem;
+-    }
+-
+-    .gear-two {
+-        font-size: 2rem;
+-        bottom: 1rem;
+-    }
+-
+-    .connection-icon {
+-        font-size: 1.5rem;
+-        top: 2rem;
+-    }
+-
+-    .welcome-footer {
+-        font-size: 1.1rem;
+-        margin-top: 0.5rem;
+-    }
+-
+-    .login-panel {
+-        padding: 3rem 2rem;
+-    }
+-
+-    .login-header h2 {
+-        font-size: 2rem;
+-    }
+-
+-    .login-header p {
+-        font-size: 1.2rem;
+-    }
+-
+-    .role-selector {
+-        margin-bottom: 2.5rem;
+-    }
+-}
+\ No newline at end of file
+diff --git a/login.html b/login.html
+deleted file mode 100644
+index 7f9081e..0000000
+--- a/login.html
++++ /dev/null
+@@ -1,211 +0,0 @@
+-<!DOCTYPE html>
+-<html lang="en">
+-<head>
+-    <meta charset="UTF-8">
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-
+-    <title>IT Support System | Login</title>
+-
+-    <!-- Existing project styles -->
+-    <link rel="stylesheet" href="..login.css">
+-    <link rel="stylesheet" href="..login.css">
+-
+-    <!-- Icons -->
+-    <link rel="stylesheet"
+-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+-
+-    <!-- Login page styles -->
+-    <link rel="stylesheet" href="..login.css">
+-</head>
+-
+-<body class="login-page">
+-
+-    <main class="login-container">
+-
+-        <!-- Left Welcome Panel -->
+-        <section class="welcome-panel">
+-
+-            <div class="welcome-content">
+-
+-                <div class="welcome-logo">
+-                    <i class="bi bi-headset"></i>
+-                </div>
+-
+-                <h1>IT Support System</h1>
+-
+-                <p class="welcome-tagline">
+-                    Get help. Keep working.
+-                </p>
+-
+-                <div class="welcome-illustration">
+-                    <i class="bi bi-laptop"></i>
+-                    <i class="bi bi-gear-fill gear-one"></i>
+-                    <i class="bi bi-gear-fill gear-two"></i>
+-                    <i class="bi bi-arrow-left-right connection-icon"></i>
+-                </div>
+-
+-                <p class="welcome-footer">
+-                    Fast <span>•</span> Simple <span>•</span> Reliable
+-                </p>
+-
+-            </div>
+-
+-        </section>
+-
+-
+-        <!-- Right Login Panel -->
+-        <section class="login-panel">
+-
+-            <div class="login-form-container">
+-
+-                <header class="login-header">
+-                    <h2>Sign in to your account</h2>
+-                    <p>Choose your role and enter your credentials</p>
+-                </header>
+-
+-
+-                <!-- Role Selection -->
+-                <div class="role-selector" aria-label="Choose your role">
+-
+-                    <button type="button"
+-                            class="role-option active"
+-                            data-role="employee"
+-                            aria-pressed="true">
+-                        Employee
+-                    </button>
+-
+-                    <button type="button"
+-                            class="role-option"
+-                            data-role="it"
+-                            aria-pressed="false">
+-                        IT Support
+-                    </button>
+-
+-                </div>
+-
+-
+-                <!-- Login Form -->
+-                <form class="login-form" action="#" method="post">
+-
+-                    <input type="hidden"
+-                           name="role"
+-                           id="selected-role"
+-                           value="employee">
+-
+-                    <div class="form-group">
+-
+-                        <label for="email">Email Address</label>
+-
+-                        <input type="email"
+-                               id="email"
+-                               name="email"
+-                               class="login-input"
+-                               placeholder="Enter your email"
+-                               autocomplete="username"
+-                               required>
+-
+-                    </div>
+-
+-
+-                    <div class="form-group">
+-
+-                        <label for="password">Password</label>
+-
+-                        <div class="password-wrapper">
+-
+-                            <input type="password"
+-                                   id="password"
+-                                   name="password"
+-                                   class="login-input"
+-                                   placeholder="Enter your password"
+-                                   autocomplete="current-password"
+-                                   required>
+-
+-                            <button type="button"
+-                                    class="password-toggle"
+-                                    id="toggle-password"
+-                                    aria-label="Show password">
+-                                <i class="bi bi-eye"></i>
+-                            </button>
+-
+-                        </div>
+-
+-                    </div>
+-
+-
+-                    <button type="submit" class="login-button">
+-                        Login
+-                    </button>
+-
+-
+-                    <div class="forgot-password">
+-                        <a href="#" id="forgot-password">
+-                            Forgot password?
+-                        </a>
+-                    </div>
+-
+-                </form>
+-
+-            </div>
+-
+-        </section>
+-
+-    </main>
+-
+-
+-    <!-- Temporary interactions: HTML/CSS prototype -->
+-    <script>
+-        const roleButtons = document.querySelectorAll(".role-option");
+-        const selectedRole = document.getElementById("selected-role");
+-
+-        roleButtons.forEach((button) => {
+-            button.addEventListener("click", () => {
+-
+-                roleButtons.forEach((item) => {
+-                    item.classList.remove("active");
+-                    item.setAttribute("aria-pressed", "false");
+-                });
+-
+-                button.classList.add("active");
+-                button.setAttribute("aria-pressed", "true");
+-
+-                selectedRole.value = button.dataset.role;
+-            });
+-        });
+-
+-
+-        const passwordInput = document.getElementById("password");
+-        const togglePassword = document.getElementById("toggle-password");
+-
+-        togglePassword.addEventListener("click", () => {
+-
+-            const isPassword = passwordInput.type === "password";
+-
+-            passwordInput.type = isPassword ? "text" : "password";
+-
+-            togglePassword.innerHTML = isPassword
+-                ? '<i class="bi bi-eye-slash"></i>'
+-                : '<i class="bi bi-eye"></i>';
+-
+-            togglePassword.setAttribute(
+-                "aria-label",
+-                isPassword ? "Hide password" : "Show password"
+-            );
+-        });
+-
+-
+-        document.querySelector(".login-form").addEventListener("submit", (event) => {
+-            event.preventDefault();
+-
+-            alert("Login is a UI prototype. Backend authentication will be added later.");
+-        });
+-
+-        document.getElementById("forgot-password").addEventListener("click", (event) => {
+-            event.preventDefault();
+-
+-            alert("The password recovery page will be added later.");
+-        });
+-    </script>
+-
+-</body>
+-</html>
+\ No newline at end of file
