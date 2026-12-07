@@ -60,3 +60,27 @@ if (!function_exists('count_by_status')) {
         return $counts;
     }
 }
+if (!function_exists('add_ticket')) {
+    function add_ticket(array $ticket): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['tickets']) || !is_array($_SESSION['tickets'])) {
+            $_SESSION['tickets'] = get_tickets();
+        }
+
+        if (!isset($ticket['id'])) {
+            $maxId = 100;
+            foreach ($_SESSION['tickets'] as $existingTicket) {
+                if (isset($existingTicket['id']) && (int) $existingTicket['id'] > $maxId) {
+                    $maxId = (int) $existingTicket['id'];
+                }
+            }
+            $ticket['id'] = $maxId + 1;
+        }
+
+        $_SESSION['tickets'][] = $ticket;
+    }
+}

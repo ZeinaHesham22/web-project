@@ -1,3 +1,50 @@
+<?php
+require_once __DIR__ . '/../includes/data.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $title = trim($_POST['title'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $priority = trim($_POST['priority'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+
+    if ($title !== '' && $category !== '' && $priority !== '' && $description !== '') {
+        $categoryMap = [
+            'hardware' => 'Hardware',
+            'software' => 'Software',
+            'network' => 'Network',
+        ];
+        $priorityMap = [
+            'low' => 'Low',
+            'medium' => 'Medium',
+            'high' => 'High',
+        ];
+
+        $userName = 'Bavly Adel';
+        if (isset($_SESSION['user']) && is_array($_SESSION['user']) && !empty($_SESSION['user']['name'])) {
+            $userName = (string) $_SESSION['user']['name'];
+        } elseif (isset($_SESSION['user_name']) && is_string($_SESSION['user_name']) && $_SESSION['user_name'] !== '') {
+            $userName = $_SESSION['user_name'];
+        }
+
+        add_ticket([
+            'title' => $title,
+            'user' => $userName,
+            'category' => $categoryMap[strtolower($category)] ?? ucfirst($category),
+            'priority' => $priorityMap[strtolower($priority)] ?? ucfirst($priority),
+            'description' => $description,
+            'status' => 'Open',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        header('Location: myTickets.php');
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -42,7 +89,7 @@
 
    
     <div class="main-content">
-      <header class="topbar">
+      <header class="topbar">S
         <div class="user-info">
           <div class="avatar">BA</div>
           <div>
@@ -59,7 +106,7 @@
             Describe your issue and we'll help you as soon as possible.
           </p>
 
-          <form action="../actions/create_ticket.php" method="POST">
+          <form action="" method="POST">
             <div class="field">
               <label>Title</label>
               <input type="text" name="title" placeholder="Enter ticket title" required />
