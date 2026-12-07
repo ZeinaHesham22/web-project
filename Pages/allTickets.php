@@ -34,27 +34,27 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
         </div>
 
         <nav class="nav flex-column gap-1">
-            <a class="nav-link" href="itDashboard.html">
+            <a class="nav-link" href="itDashboard.php">
                 <i class="bi bi-house-door-fill"></i>
                 <span>Dashboard</span>
             </a>
 
-            <a class="nav-link" href="createUser.html">
+            <a class="nav-link" href="createUser.php">
                 <i class="bi bi-person-plus-fill"></i>
                 <span>Create User</span>
             </a>
 
-            <a class="nav-link" href="usersList.html">
+            <a class="nav-link" href="usersList.php">
                 <i class="bi bi-people-fill"></i>
                 <span>All Users</span>
             </a>
 
-            <a class="nav-link active" href="allTickets.html">
+            <a class="nav-link active" href="allTickets.php">
                 <i class="bi bi-ticket-detailed-fill"></i>
                 <span>All Tickets</span>
             </a>
 
-            <a class="nav-link" href="logout.html">
+            <a class="nav-link" href="logout.php">
                 <i class="bi bi-box-arrow-left"></i>
                 <span>Logout</span>
             </a>
@@ -137,7 +137,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                                 <td><span class="ticket-badge medium">Medium</span></td>
                                 <td><span class="ticket-badge open">Open</span></td>
                                 <td>2025-04-19 10:15</td>
-                                <td><a href="ticket_details103.html" class="btn-view">View</a></td>
+                                <td><a href="ticket_details103.php" class="btn-view">View</a></td>
                             </tr>
 
                             <tr>
@@ -148,7 +148,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                                 <td><span class="ticket-badge high">High</span></td>
                                 <td><span class="ticket-badge in-progress">In Progress</span></td>
                                 <td>2025-04-20 10:30</td>
-                                <td><a href="ticket_details102.html" class="btn-view">View</a></td>
+                                <td><a href="ticket_details102.php" class="btn-view">View</a></td>
                             </tr>
 
                             <tr>
@@ -159,7 +159,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                                 <td><span class="ticket-badge medium">Medium</span></td>
                                 <td><span class="ticket-badge in-progress">In Progress</span></td>
                                 <td>2025-04-18 16:40</td>
-                                <td><a href="ticket_details101.html" class="btn-view">View</a></td>
+                                <td><a href="ticket_details101.php" class="btn-view">View</a></td>
                             </tr>
 
                             <tr>
@@ -170,7 +170,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                                 <td><span class="ticket-badge low">Low</span></td>
                                 <td><span class="ticket-badge resolved">Resolved</span></td>
                                 <td>2025-04-17 02:20</td>
-                                <td><a href="ticket_details100.html" class="btn-view">View</a></td>
+                                <td><a href="ticket_details100.php" class="btn-view">View</a></td>
                             </tr>
 
                         </tbody>

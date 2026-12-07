@@ -79,10 +79,16 @@ document.addEventListener("DOMContentLoaded", () => {
     addPasswordToggle(confirmPassword);
 
 
-    // 4. Form Validation
-    form.addEventListener("submit", (event) => {
+    // 4. Clear Custom Messages While Editing
+    [fullName, email, employeeId, department, password].forEach((field) => {
+        field.addEventListener("input", () => field.setCustomValidity(""));
+        field.addEventListener("change", () => field.setCustomValidity(""));
+    });
 
-        event.preventDefault();
+
+    // 5. Form Validation
+    // لو كله سليم الفورم بيتبعت لـ actions/create_user.php (من غير preventDefault)
+    form.addEventListener("submit", (event) => {
 
         feedback.classList.remove("is-visible");
 
@@ -131,28 +137,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // Validate Confirm Password
         checkPasswords();
 
-        // Check Form
+        // Stop only when something is invalid
         if (!form.reportValidity()) {
-            return;
+            event.preventDefault();
         }
-
-        // Success Message (Frontend Only)
-        feedback.textContent =
-            "Form validated successfully! Backend authentication will be added later.";
-
-        feedback.classList.add("is-visible");
-    });
-
-
-    // 5. Clear Feedback When Editing
-    form.addEventListener("input", () => {
-        feedback.classList.remove("is-visible");
-        feedback.textContent = "";
-    });
-
-    form.addEventListener("change", () => {
-        feedback.classList.remove("is-visible");
-        feedback.textContent = "";
     });
 
 });

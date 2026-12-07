@@ -72,16 +72,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
 
       <nav class="nav flex-column gap-1">
-        <a class="nav-link" href="empDashboard.html"
+        <a class="nav-link" href="empDashboard.php"
           ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
         >
-        <a class="nav-link active" href="createTicket.html"
+        <a class="nav-link active" href="createTicket.php"
           ><i class="bi bi-pencil-square"></i><span>Create Ticket</span></a
         >
-        <a class="nav-link" href="myTickets.html"
+        <a class="nav-link" href="myTickets.php"
           ><i class="bi bi-ticket-detailed-fill"></i><span>My Tickets</span></a
         >
-        <a class="nav-link" href="logout.html"
+        <a class="nav-link" href="logout.php"
           ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
         >
       </nav>

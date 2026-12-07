@@ -52,16 +52,16 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
       </div>
 
       <nav class="nav flex-column gap-1">
-        <a class="nav-link" href="empDashboard.html"
+        <a class="nav-link" href="empDashboard.php"
           ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
         >
-        <a class="nav-link" href="createTicket.html"
+        <a class="nav-link" href="createTicket.php"
           ><i class="bi bi-pencil-square"></i><span>Create Ticket</span></a
         >
-        <a class="nav-link active" href="myTickets.html"
+        <a class="nav-link active" href="myTickets.php"
           ><i class="bi bi-ticket-detailed-fill"></i><span>My Tickets</span></a
         >
-        <a class="nav-link" href="logout.html"
+        <a class="nav-link" href="logout.php"
           ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
         >
       </nav>
@@ -138,7 +138,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                   <td><span class="badge-status status-open">Open</span></td>
                   <td>2025-04-19 10:15</td>
                   <td>
-                    <a href="ticket_details103.html" class="btn-outline-custom"
+                    <a href="ticket_details103.php" class="btn-outline-custom"
                       >View</a
                     >
                   </td>
@@ -157,7 +157,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                   </td>
                   <td>2025-04-20 10:30</td>
                   <td>
-                    <a href="ticket_details102.html" class="btn-outline-custom"
+                    <a href="ticket_details102.php" class="btn-outline-custom"
                       >View</a
                     >
                   </td>
@@ -176,7 +176,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                   </td>
                   <td>2025-04-18 4:40</td>
                   <td>
-                    <a href="ticket_details101.html" class="btn-outline-custom"
+                    <a href="ticket_details101.php" class="btn-outline-custom"
                       >View</a
                     >
                   </td>
@@ -191,7 +191,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                   </td>
                   <td>2025-04-17 02:20</td>
                   <td>
-                    <a href="ticket_details100.html" class="btn-outline-custom"
+                    <a href="ticket_details100.php" class="btn-outline-custom"
                       >View</a
                     >
                   </td>

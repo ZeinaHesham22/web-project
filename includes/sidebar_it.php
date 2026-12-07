@@ -5,9 +5,9 @@ $active = $active ?? '';
 $links = [
     ['itDashboard.php', 'bi-house-door-fill',      'Dashboard'],
     ['createUser.php',  'bi-person-plus-fill',     'Create User'],
-    ['usersList.php',   'bi-people-fill',          'All Users'],
+    ['usersList.php',  'bi-people-fill',          'All Users'],
     ['allTickets.php',  'bi-ticket-detailed-fill', 'All Tickets'],
-    ['logout.php',      'bi-box-arrow-left',       'Logout'],
+    ['../actions/logout.php', 'bi-box-arrow-left',  'Logout'],
 ];
 ?>
 <aside class="sidebar">

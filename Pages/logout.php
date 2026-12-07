@@ -1,3 +1,13 @@
+<?php
+require_once '../includes/auth.php';
+
+if (isset($_SESSION['user'])) {
+    header('Location: ' . app_url('actions/logout.php'));
+    exit;
+}
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,15 +19,14 @@
 </head>
 <body>
   <main class="logout-page">
-    <h1>10. Logout</h1>
     <section class="logout-stage">
       <div class="logout-card">
         <div class="success-icon">
-  <i class="bi bi-check-lg"></i>
-</div>
+          <i class="bi bi-check-lg"></i>
+        </div>
         <h2>You have been logged out</h2>
         <p>Thank you for using IT Support System</p>
-        <button class="primary-btn" type="button" onclick="window.location.href='../index.html'">Login Again</button>
+        <a class="primary-btn" href="<?= htmlspecialchars(app_url('index.php')) ?>">Login Again</a>
       </div>
     </section>
   </main>

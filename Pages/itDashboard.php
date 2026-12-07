@@ -1,7 +1,7 @@
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/data.php';
-// require_role('it');   // فعّليها لما اللوجين يشتغل
+require_role('it');
 
 $tickets = get_tickets();
 $counts  = count_by_status($tickets);

@@ -1,65 +1,59 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/data.php';
 
-// ========================================
-// 1. Enable Error Reporting (Development)
-// ========================================
-
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-
-// ========================================
-// 2. Check Request Method
-// ========================================
-
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location:index.html");
+// بيرجّع المستخدم لصفحة اللوجين ومعاه رسالة الخطأ (بتتعرض في index.php)
+function login_fail(string $message, string $email = ''): void
+{
+    $_SESSION['login_error'] = $message;
+    $_SESSION['login_email'] = $email;
+    header('Location: ' . app_url('index.php'));
     exit;
 }
 
-
-// ========================================
-// 3. Get Form Data
-// ========================================
-
-$email = trim($_POST["email"] ?? "");
-$password = $_POST["password"] ?? "";
-$role = $_POST["role"] ?? "";
-
-
-// ========================================
-// 4. Validate Empty Fields
-// ========================================
-
-if ($email === "" || $password === "" || $role === "") {
-    exit("Please fill in all fields.");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . app_url('index.php'));
+    exit;
 }
 
+$email    = trim($_POST['email'] ?? '');
+$password = $_POST['password'] ?? '';
+$role     = $_POST['role'] ?? '';
 
-// ========================================
-// 5. Validate Email
-// ========================================
+if ($email === '' || $password === '' || $role === '') {
+    login_fail('Please fill in all fields.', $email);
+}
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    exit("Invalid email address.");
+    login_fail('Invalid email address.', $email);
 }
 
-
-// ========================================
-// 6. Validate Role
-// ========================================
-
-if (!in_array($role, ["employee", "it"], true)) {
-    exit("Invalid user role.");
+if (!in_array($role, ['employee', 'it'], true)) {
+    login_fail('Invalid user role.', $email);
 }
 
+// Authentication (بيانات الـ session لحد ما نوصل الداتابيز)
+$user = find_user_by_email($email);
 
-// ========================================
-// 7. Authentication
-// ========================================
+// رسالة واحدة لكل الحالات عشان منقولش للي بيخمّن إيه الغلط بالظبط
+if ($user === null || $user['role'] !== $role || !password_verify($password, $user['password'])) {
+    login_fail('Incorrect email, password or role.', $email);
+}
 
-// Database authentication will be added later.
+// نجح اللوجين
+session_regenerate_id(true);
 
-echo "Input validation successful!";
+$_SESSION['user'] = [
+    'id'          => $user['id'],
+    'employee_id' => $user['employee_id'] ?? '',
+    'name'        => $user['name'],
+    'email'       => $user['email'],
+    'department'  => $user['department'],
+    'role'        => $user['role'],
+];
 
-?>
+unset($_SESSION['login_error'], $_SESSION['login_email']);
+
+$home = $user['role'] === 'it' ? 'Pages/itDashboard.php' : 'Pages/empDashboard.php';
+header('Location: ' . app_url($home));
+exit;
