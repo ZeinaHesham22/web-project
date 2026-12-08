@@ -1,5 +1,11 @@
 <?php
-$status = isset($_GET['status']) ? trim($_GET['status']) : '';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/data.php';
+require_role('it');
+
+$statusInput = $_GET['status'] ?? '';
+$status = is_string($statusInput) ? trim($statusInput) : '';
+$tickets = get_tickets();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,55 +30,12 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
 
 <body>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-logo">
-                <i class="bi bi-shield-check"></i>
-            </div>
-            <span>IT Support System</span>
-        </div>
-
-        <nav class="nav flex-column gap-1">
-            <a class="nav-link" href="itDashboard.php">
-                <i class="bi bi-house-door-fill"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a class="nav-link" href="createUser.php">
-                <i class="bi bi-person-plus-fill"></i>
-                <span>Create User</span>
-            </a>
-
-            <a class="nav-link" href="usersList.php">
-                <i class="bi bi-people-fill"></i>
-                <span>All Users</span>
-            </a>
-
-            <a class="nav-link active" href="allTickets.php">
-                <i class="bi bi-ticket-detailed-fill"></i>
-                <span>All Tickets</span>
-            </a>
-
-            <a class="nav-link" href="logout.php">
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Logout</span>
-            </a>
-        </nav>
-    </aside>
+    <?php $active = 'allTickets.php'; include '../includes/sidebar_it.php'; ?>
 
     <!-- MAIN CONTENT -->
     <div class="main-content">
 
-        <header class="topbar">
-            <div class="user-info">
-                <div class="avatar">AH</div>
-                <div>
-                    <div class="user-name">Ahmed Hassan</div>
-                    <div class="user-role">IT Support</div>
-                </div>
-            </div>
-        </header>
+        <?php include '../includes/topbar.php'; ?>
 
         <main class="page-body">
 
@@ -103,6 +66,7 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                         <option value="Open">Open</option>
                         <option value="In Progress">In Progress</option>
                         <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
                     </select>
 
                     <input type="text" id="searchInput" placeholder="Search tickets...">
@@ -128,59 +92,33 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                         </thead>
 
                         <tbody>
-
-                            <tr>
-                                <td>#103</td>
-                                <td>Email issue</td>
-                                <td>Sara Mohamed</td>
-                                <td>Software</td>
-                                <td><span class="ticket-badge medium">Medium</span></td>
-                                <td><span class="ticket-badge open">Open</span></td>
-                                <td>2025-04-19 10:15</td>
-                                <td><a href="ticket_details.php?id=103" class="btn-view">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>#102</td>
-                                <td>Network issue</td>
-                                <td>Ahmed Ali</td>
-                                <td>Network</td>
-                                <td><span class="ticket-badge high">High</span></td>
-                                <td><span class="ticket-badge in-progress">In Progress</span></td>
-                                <td>2025-04-20 10:30</td>
-                                <td><a href="ticket_details.php?id=102" class="btn-view">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>#101</td>
-                                <td>Printer not working</td>
-                                <td>Sara Mohamed</td>
-                                <td>Hardware</td>
-                                <td><span class="ticket-badge medium">Medium</span></td>
-                                <td><span class="ticket-badge in-progress">In Progress</span></td>
-                                <td>2025-04-18 16:40</td>
-                                <td><a href="ticket_details.php?id=101" class="btn-view">View</a></td>
-                            </tr>
-
-                            <tr>
-                                <td>#100</td>
-                                <td>Software installation</td>
-                                <td>Youssef Ibrahim</td>
-                                <td>Software</td>
-                                <td><span class="ticket-badge low">Low</span></td>
-                                <td><span class="ticket-badge resolved">Resolved</span></td>
-                                <td>2025-04-17 02:20</td>
-                                <td><a href="ticket_details.php?id=100" class="btn-view">View</a></td>
-                            </tr>
-
+                            <?php foreach ($tickets as $ticket): ?>
+                                <?php
+                                    $ticketId = (int) $ticket['id'];
+                                    $priority = (string) $ticket['priority'];
+                                    $statusLabel = (string) $ticket['status'];
+                                    $priorityClass = strtolower(str_replace(' ', '-', $priority));
+                                    $statusClass = strtolower(str_replace(' ', '-', $statusLabel));
+                                ?>
+                                <tr>
+                                    <td>#<?= $ticketId ?></td>
+                                    <td><?= htmlspecialchars((string) $ticket['title']) ?></td>
+                                    <td><?= htmlspecialchars((string) $ticket['user']) ?></td>
+                                    <td><?= htmlspecialchars((string) $ticket['category']) ?></td>
+                                    <td><span class="ticket-badge <?= htmlspecialchars($priorityClass) ?>"><?= htmlspecialchars($priority) ?></span></td>
+                                    <td><span class="ticket-badge <?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($statusLabel) ?></span></td>
+                                    <td><?= htmlspecialchars((string) $ticket['created_at']) ?></td>
+                                    <td><a href="ticket_details.php?id=<?= $ticketId ?>" class="btn-view">View</a></td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
 
                     </table>
 
                 </div>
 
-                <div id="noResults" class="no-results">
-                    No matching tickets found.
+                <div id="noResults" class="no-results" style="<?= $tickets ? 'display: none;' : 'display: block;' ?>">
+                    <?= $tickets ? 'No matching tickets found.' : 'No tickets found.' ?>
                 </div>
 
             </div>
@@ -191,6 +129,20 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
 
     <!-- JavaScript -->
     <script src="../JavaScript/allTickets.js"></script>
-<script>document.addEventListener("DOMContentLoaded", () => { const getStatus = <?php echo json_encode($status); ?>; const statusSelect = document.getElementById("statusFilter"); if (getStatus && statusSelect) { const matchedOption = Array.from(statusSelect.options).find(opt => opt.value.toLowerCase() === getStatus.toLowerCase()); if (matchedOption) { statusSelect.value = matchedOption.value; statusSelect.dispatchEvent(new Event("change")); } } });</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const getStatus = <?= json_encode($status, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+    const statusSelect = document.getElementById("statusFilter");
+    if (getStatus && statusSelect) {
+        const matchedOption = Array.from(statusSelect.options).find(
+            option => option.value.toLowerCase() === getStatus.toLowerCase()
+        );
+        if (matchedOption) {
+            statusSelect.value = matchedOption.value;
+            statusSelect.dispatchEvent(new Event("change"));
+        }
+    }
+});
+</script>
 </body>
 </html>

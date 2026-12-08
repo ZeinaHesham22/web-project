@@ -1,28 +1,97 @@
 <?php
-require_once '../includes/auth.php';
-require_once '../includes/data.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/data.php';
 
-// المستخدم الحالي (مستخدم IT تجريبي لحد ما اللوجين يتفعّل)
-$me     = $_SESSION['user'] ?? ['name' => 'Ahmed Hassan', 'role' => 'it'];
-$isIT   = ($me['role'] === 'it');
+if (!isset($_SESSION['user']) || !is_array($_SESSION['user'])) {
+    header('Location: ' . app_url('index.php'));
+    exit;
+}
 
-// التيكت من الرابط: ticket_details.php?id=102
-$ticket = get_ticket($_GET['id'] ?? 0);
+$me = $_SESSION['user'];
+$role = $me['role'] ?? '';
+if (!in_array($role, ['it', 'employee'], true)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+$isIT = $role === 'it';
+
+$ticketId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if ($ticketId === false || $ticketId === null || $ticketId < 1) {
+    http_response_code(404);
+    exit('Ticket not found');
+}
+
+$ticket = get_ticket($ticketId);
 if (!$ticket) {
     http_response_code(404);
     exit('Ticket not found');
 }
 
-// الموظف يشوف تيكتساته هو بس
-if (!$isIT && $ticket['user'] !== $me['name']) {
+$userName = (string) ($me['name'] ?? '');
+if (!$isIT && ($userName === '' || (string) $ticket['user'] !== $userName)) {
     http_response_code(403);
     exit('Forbidden');
 }
 
-$updates    = get_ticket_updates($ticket);
 $statuses   = ['Open', 'In Progress', 'Resolved', 'Closed'];
 $assignedTo = $ticket['assigned_to'] ?? 'Not assigned yet';
 $priorityClass = 'priority-' . strtolower($ticket['priority']);
+
+$csrfToken = csrf_token();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $submittedToken = $_POST['csrf_token'] ?? null;
+    if (!verify_csrf_token($submittedToken)) {
+        http_response_code(403);
+        exit('Invalid request token');
+    }
+
+    $action = $_POST['action'] ?? '';
+    if (!is_string($action)) {
+        http_response_code(400);
+        exit('Invalid request');
+    }
+
+    if ($action === 'update_status') {
+        if (!$isIT) {
+            http_response_code(403);
+            exit('Forbidden');
+        }
+
+        $newStatus = $_POST['status'] ?? '';
+        if (!is_string($newStatus) || !in_array($newStatus, $statuses, true)) {
+            http_response_code(400);
+            exit('Invalid ticket status');
+        }
+        if (!update_ticket_status($ticketId, $newStatus, $userName)) {
+            http_response_code(404);
+            exit('Ticket not found');
+        }
+    } elseif ($action === 'add_update') {
+        $comment = $_POST['comment'] ?? '';
+        if (!is_string($comment)) {
+            http_response_code(400);
+            exit('Invalid update');
+        }
+        $comment = trim($comment);
+        if ($comment === '' || strlen($comment) > 4000) {
+            http_response_code(400);
+            exit('Update must be between 1 and 4000 characters');
+        }
+        if (!add_ticket_update($ticketId, $userName, $comment)) {
+            http_response_code(404);
+            exit('Ticket not found');
+        }
+    } else {
+        http_response_code(400);
+        exit('Invalid request');
+    }
+
+    header('Location: ticket_details.php?id=' . $ticketId);
+    exit;
+}
+
+$updates = get_ticket_updates($ticketId);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -76,9 +145,11 @@ $priorityClass = 'priority-' . strtolower($ticket['priority']);
           </div>
           <div class="description" id="tabContent"><?= htmlspecialchars($ticket['description']) ?></div>
 
-          <form id="commentForm">
+          <form id="commentForm" method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+            <input type="hidden" name="action" value="add_update">
             <label class="comment-label" for="comment">Add Update / Comment</label>
-            <textarea id="comment" placeholder="Type your message..." required></textarea>
+            <textarea id="comment" name="comment" placeholder="Type your message..." maxlength="4000" required></textarea>
             <div class="comment-actions"><button class="primary-btn" type="submit">Add Comment</button></div>
           </form>
         </section>
@@ -87,12 +158,16 @@ $priorityClass = 'priority-' . strtolower($ticket['priority']);
           <?php if ($isIT): ?>
           <section class="panel status-panel">
             <h2>Change Status</h2>
-            <select id="statusSelect" aria-label="Change ticket status">
-              <?php foreach ($statuses as $s): ?>
-                <option <?= $s === $ticket['status'] ? 'selected' : '' ?>><?= $s ?></option>
-              <?php endforeach; ?>
-            </select>
-            <button class="primary-btn" id="updateStatus" type="button">Update Status</button>
+            <form method="POST">
+              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+              <input type="hidden" name="action" value="update_status">
+              <select id="statusSelect" name="status" aria-label="Change ticket status">
+                <?php foreach ($statuses as $s): ?>
+                  <option value="<?= htmlspecialchars($s) ?>" <?= $s === $ticket['status'] ? 'selected' : '' ?>><?= htmlspecialchars($s) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button class="primary-btn" id="updateStatus" type="submit">Update Status</button>
+            </form>
           </section>
           <?php endif; ?>
 
@@ -100,6 +175,9 @@ $priorityClass = 'priority-' . strtolower($ticket['priority']);
             <h2>Updates</h2>
 
             <div class="timeline" id="timeline">
+              <?php if (!$updates): ?>
+              <p class="text-muted">No updates yet.</p>
+              <?php endif; ?>
               <?php foreach (array_reverse($updates) as $u): ?>
               <div class="timeline-item">
                 <span class="timeline-avatar"><i class="bi bi-person-fill"></i></span>
@@ -119,17 +197,7 @@ $priorityClass = 'priority-' . strtolower($ticket['priority']);
   </div>
 
 <script>
-const DESCRIPTION = <?= json_encode($ticket['description']) ?>;
-const ME_NAME     = <?= json_encode($me['name']) ?>;
-
-const statusSelect = document.getElementById('statusSelect');
-const updateBtn    = document.getElementById('updateStatus');
-if (updateBtn) {
-  updateBtn.addEventListener('click', () => {
-    document.getElementById('currentStatus').textContent = statusSelect.value;
-    alert('Ticket status updated to: ' + statusSelect.value);
-  });
-}
+const DESCRIPTION = <?= json_encode($ticket['description'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => {
@@ -141,35 +209,6 @@ document.querySelectorAll('[data-tab]').forEach(button => {
   });
 });
 
-// نفس صيغة الوقت في كل الموقع: YYYY-MM-DD HH:mm
-function nowStamp() {
-  const d = new Date(), p = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-}
-
-document.getElementById('commentForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = document.getElementById('comment');
-  const message = input.value.trim();
-  if (!message) return;
-
-  const item = document.createElement('div');
-  item.className = 'timeline-item';
-  const avatar = document.createElement('span');
-  avatar.className = 'timeline-avatar';
-  avatar.innerHTML = '<i class="bi bi-person-fill"></i>';
-  const body = document.createElement('div');
-  const name = document.createElement('strong');
-  name.textContent = ME_NAME;
-  const paragraph = document.createElement('p');
-  paragraph.textContent = message;
-  const time = document.createElement('time');
-  time.textContent = nowStamp();
-  body.append(name, paragraph, time);
-  item.append(avatar, body);
-  document.getElementById('timeline').prepend(item);
-  input.value = '';
-});
 </script>
 </body>
 </html>

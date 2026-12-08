@@ -5,6 +5,7 @@ require_role('it');
 
 $users = session_users();
 $currentUser = $_SESSION['user'];
+$csrfToken = csrf_token();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -85,9 +86,10 @@ $currentUser = $_SESSION['user'];
                       <td><?= htmlspecialchars((string) ($user['created_at'] ?? '')) ?></td>
                       <td>
                         <div class="row-actions">
-                          <a href="#" class="icon-btn edit" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                          <a href="editUser.php?id=<?= $userId ?>" class="icon-btn edit" title="Edit"><i class="bi bi-pencil-square"></i></a>
                           <?php if (!$isSelf): ?>
                             <form action="../actions/delete_user.php" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                               <input type="hidden" name="id" value="<?= $userId ?>">
                               <button type="submit" class="icon-btn delete border-0 bg-transparent" title="Delete">
                                 <i class="bi bi-trash3"></i>

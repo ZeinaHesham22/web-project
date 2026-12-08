@@ -81,6 +81,7 @@
 .open        { color: #dc2626; background-color: #fee2e2; }
 .in-progress { color: #d97706; background-color: #fef3c7; }
 .resolved    { color: #059669; background-color: #d1fae5; }
+.closed      { color: #475569; background-color: #f1f5f9; }
 
 /* ---------- زرار View ---------- */
 .btn-view {
@@ -112,6 +113,11 @@
 .tickets-container .resolved {
     color: #059669;
     background-color: #d1fae5;
+}
+
+.tickets-container .closed {
+    color: #475569;
+    background-color: #f1f5f9;
 }
 
 .no-results {

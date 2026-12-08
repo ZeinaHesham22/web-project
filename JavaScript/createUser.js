@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Validate Full Name
         fullName.setCustomValidity(
             fullName.value === ""
-                ? "Please enter the employee's full name."
+                ? "Please enter the user's full name."
                 : ""
         );
 

@@ -21,16 +21,21 @@ function user_form_redirect(string $type, string $message, array $old, string $b
     exit;
 }
 
+if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+    user_form_redirect('error', 'Invalid form submission. Please try again.', [], $back);
+}
+
 $data = [
     'full_name'        => trim($_POST['full_name'] ?? ''),
     'email'            => trim($_POST['email'] ?? ''),
     'employee_id'      => trim($_POST['employee_id'] ?? ''),
     'department'       => $_POST['department'] ?? '',
+    'role'             => is_string($_POST['role'] ?? null) ? $_POST['role'] : '',
     'password'         => $_POST['password'] ?? '',
     'confirm_password' => $_POST['confirm_password'] ?? '',
 ];
 
-$departments = ['IT', 'HR', 'Finance', 'Sales', 'Operations', 'Other'];
+$departments = ['IT', 'HR', 'Finance', 'Marketing', 'Sales', 'Operations', 'Other'];
 
 if ($data['full_name'] === '' || mb_strlen($data['full_name']) > 100) {
     user_form_redirect('error', 'Please enter a valid full name.', $data, $back);
@@ -46,6 +51,10 @@ if (!preg_match('/^[A-Za-z0-9_-]{2,20}$/', $data['employee_id'])) {
 
 if (!in_array($data['department'], $departments, true)) {
     user_form_redirect('error', 'Please select a department.', $data, $back);
+}
+
+if (!in_array($data['role'], ['employee', 'it'], true)) {
+    user_form_redirect('error', 'Please select a valid account role.', $data, $back);
 }
 
 if (strlen($data['password']) < 8) {

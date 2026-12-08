@@ -12,6 +12,12 @@ if (!function_exists('get_users')) {
             ['id' => 3, 'employee_id' => 'EMP-1003', 'name' => 'Ali Rabie',    'email' => 'ali@company.com',   'department' => 'Finance',   'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-12'],
             ['id' => 4, 'employee_id' => 'EMP-1004', 'name' => 'Fatma Ali',    'email' => 'fatma@company.com', 'department' => 'Marketing', 'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-13'],
             ['id' => 5, 'employee_id' => 'EMP-1005', 'name' => 'Omar Khaled',  'email' => 'omar@company.com',  'department' => 'Sales',     'role' => 'employee', 'password' => '1234', 'created_at' => '2025-04-14'],
+            ['id' => 7, 'employee_id' => 'EMP-1007', 'name' => 'Zeina Hesham',   'email' => 'zeina@company.com',      'department' => 'IT',         'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
+            ['id' => 8, 'employee_id' => 'EMP-1008', 'name' => 'Mohamed Soliman', 'email' => 'mohamed@company.com',    'department' => 'Operations', 'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
+            ['id' => 9, 'employee_id' => 'EMP-1009', 'name' => 'Omar Ibrahim',    'email' => 'omaribrahim@company.com','department' => 'Finance',    'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
+            ['id' => 10, 'employee_id' => 'EMP-1010', 'name' => 'Bavly Adel',     'email' => 'bavly@company.com',      'department' => 'Marketing',  'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
+            ['id' => 11, 'employee_id' => 'EMP-1011', 'name' => 'Hady Sherif',    'email' => 'hady@company.com',       'department' => 'HR',         'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
+            ['id' => 12, 'employee_id' => 'EMP-1012', 'name' => 'Somaya Elgamsy', 'email' => 'somaya@company.com',     'department' => 'Sales',      'role' => 'it', 'password' => '12345678', 'created_at' => '2026-12-08'],
         ];
     }
 }
@@ -29,6 +35,56 @@ if (!function_exists('session_users')) {
                 $u['password'] = password_hash($u['password'], PASSWORD_DEFAULT);
                 return $u;
             }, get_users());
+        }
+
+        if (($_SESSION['seeded_it_accounts_version'] ?? 0) < 1) {
+            $users = $_SESSION['users'];
+            foreach (get_users() as $seedUser) {
+                if ((int) ($seedUser['id'] ?? 0) < 7) {
+                    continue;
+                }
+
+                $existingIndex = null;
+                foreach ($users as $index => $user) {
+                    if (
+                        (int) ($user['id'] ?? 0) === (int) $seedUser['id']
+                        || strcasecmp((string) ($user['email'] ?? ''), (string) $seedUser['email']) === 0
+                    ) {
+                        $existingIndex = $index;
+                        break;
+                    }
+                }
+
+                if ($existingIndex !== null) {
+                    $seedUser['id'] = (int) $users[$existingIndex]['id'];
+                    $users[$existingIndex] = $seedUser;
+                } else {
+                    $users[] = $seedUser;
+                    $existingIndex = array_key_last($users);
+                }
+                $users[$existingIndex]['password'] = password_hash(
+                    $seedUser['password'],
+                    PASSWORD_DEFAULT
+                );
+            }
+
+            $_SESSION['users'] = $users;
+            $_SESSION['seeded_it_accounts_version'] = 1;
+
+            $currentUserId = (int) ($_SESSION['user']['id'] ?? 0);
+            foreach ($users as $user) {
+                if ((int) ($user['id'] ?? 0) === $currentUserId) {
+                    $_SESSION['user'] = [
+                        'id' => $user['id'],
+                        'employee_id' => $user['employee_id'],
+                        'name' => $user['name'],
+                        'email' => $user['email'],
+                        'department' => $user['department'],
+                        'role' => $user['role'],
+                    ];
+                    break;
+                }
+            }
         }
 
         return $_SESSION['users'];
@@ -50,6 +106,11 @@ if (!function_exists('find_user_by_email')) {
 if (!function_exists('create_user')) {
     function create_user(array $data): array
     {
+        $role = strtolower((string) ($data['role'] ?? 'employee'));
+        if (!in_array($role, ['employee', 'it'], true)) {
+            return ['success' => false, 'message' => 'Please select a valid account role.'];
+        }
+
         $users = session_users();
 
         foreach ($users as $user) {
@@ -73,12 +134,89 @@ if (!function_exists('create_user')) {
             'name'        => $data['full_name'],
             'email'       => $data['email'],
             'department'  => $data['department'],
-            'role'        => 'employee',
+            'role'        => $role,
             'password'    => password_hash($data['password'], PASSWORD_DEFAULT),
             'created_at'  => date('Y-m-d'),
         ];
 
         return ['success' => true, 'message' => 'User created successfully.'];
+    }
+}
+
+if (!function_exists('update_user')) {
+    function update_user(int $id, array $data): array
+    {
+        $role = strtolower((string) ($data['role'] ?? ''));
+        if ($id <= 0 || !in_array($role, ['employee', 'it'], true)) {
+            return ['success' => false, 'message' => 'Please select a valid account role.'];
+        }
+
+        $users = session_users();
+        $userIndex = null;
+        foreach ($users as $index => $user) {
+            if ((int) ($user['id'] ?? 0) === $id) {
+                $userIndex = $index;
+                break;
+            }
+        }
+        if ($userIndex === null) {
+            return ['success' => false, 'message' => 'User not found.'];
+        }
+
+        $currentUserId = (int) ($_SESSION['user']['id'] ?? 0);
+        $currentRole = strtolower((string) ($users[$userIndex]['role'] ?? 'employee'));
+        if ($id === $currentUserId && $role !== $currentRole) {
+            return ['success' => false, 'message' => 'You cannot change your own account role.'];
+        }
+
+        if ($currentRole === 'it' && $role !== 'it') {
+            $itUsers = array_filter(
+                $users,
+                static fn(array $user): bool => strtolower((string) ($user['role'] ?? '')) === 'it'
+            );
+            if (count($itUsers) <= 1) {
+                return ['success' => false, 'message' => 'At least one IT account must remain.'];
+            }
+        }
+
+        foreach ($users as $index => $user) {
+            if ($index === $userIndex) {
+                continue;
+            }
+            if (strcasecmp((string) ($user['email'] ?? ''), (string) $data['email']) === 0) {
+                return ['success' => false, 'message' => 'Email already exists.'];
+            }
+            if (strcasecmp((string) ($user['employee_id'] ?? ''), (string) $data['employee_id']) === 0) {
+                return ['success' => false, 'message' => 'Employee ID already exists.'];
+            }
+        }
+
+        $previousName = (string) ($users[$userIndex]['name'] ?? '');
+        $users[$userIndex]['name'] = (string) $data['full_name'];
+        $users[$userIndex]['email'] = (string) $data['email'];
+        $users[$userIndex]['employee_id'] = (string) $data['employee_id'];
+        $users[$userIndex]['department'] = (string) $data['department'];
+        $users[$userIndex]['role'] = $role;
+        $_SESSION['users'] = $users;
+
+        if ($previousName !== $users[$userIndex]['name']) {
+            $tickets = get_tickets();
+            foreach ($tickets as $ticketIndex => $ticket) {
+                if ((string) ($ticket['user'] ?? '') === $previousName) {
+                    $tickets[$ticketIndex]['user'] = $users[$userIndex]['name'];
+                }
+            }
+            $_SESSION['tickets_v2'] = $tickets;
+        }
+
+        if ($id === $currentUserId) {
+            $_SESSION['user']['name'] = $users[$userIndex]['name'];
+            $_SESSION['user']['email'] = $users[$userIndex]['email'];
+            $_SESSION['user']['employee_id'] = $users[$userIndex]['employee_id'];
+            $_SESSION['user']['department'] = $users[$userIndex]['department'];
+        }
+
+        return ['success' => true, 'message' => 'User updated successfully.'];
     }
 }
 
@@ -149,6 +287,76 @@ if (!function_exists('get_ticket')) {
             }
         }
         return null;
+    }
+}
+
+if (!function_exists('get_ticket_updates')) {
+    function get_ticket_updates(int $ticketId): array
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $updates = $_SESSION['ticket_updates'][$ticketId] ?? [];
+        return is_array($updates) ? array_values($updates) : [];
+    }
+}
+
+if (!function_exists('add_ticket_update')) {
+    function add_ticket_update(int $ticketId, string $by, string $text): bool
+    {
+        if ($ticketId <= 0 || trim($by) === '' || trim($text) === '' || get_ticket($ticketId) === null) {
+            return false;
+        }
+
+        if (!isset($_SESSION['ticket_updates']) || !is_array($_SESSION['ticket_updates'])) {
+            $_SESSION['ticket_updates'] = [];
+        }
+        if (!isset($_SESSION['ticket_updates'][$ticketId]) || !is_array($_SESSION['ticket_updates'][$ticketId])) {
+            $_SESSION['ticket_updates'][$ticketId] = [];
+        }
+
+        $_SESSION['ticket_updates'][$ticketId][] = [
+            'by' => $by,
+            'text' => $text,
+            'time' => date('Y-m-d H:i'),
+            'note' => '',
+        ];
+
+        return true;
+    }
+}
+
+if (!function_exists('update_ticket_status')) {
+    function update_ticket_status(int $ticketId, string $status, string $by): bool
+    {
+        $statuses = ['Open', 'In Progress', 'Resolved', 'Closed'];
+        if (!in_array($status, $statuses, true) || trim($by) === '') {
+            return false;
+        }
+
+        $tickets = get_tickets();
+        foreach ($tickets as $index => $ticket) {
+            if ((int) ($ticket['id'] ?? 0) !== $ticketId) {
+                continue;
+            }
+
+            $previousStatus = (string) ($ticket['status'] ?? '');
+            if ($previousStatus === $status) {
+                return true;
+            }
+
+            $tickets[$index]['status'] = $status;
+            $_SESSION['tickets_v2'] = $tickets;
+
+            return add_ticket_update(
+                $ticketId,
+                $by,
+                'Status changed from ' . $previousStatus . ' to ' . $status . '.'
+            );
+        }
+
+        return false;
     }
 }
 

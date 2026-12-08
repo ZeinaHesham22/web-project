@@ -40,6 +40,7 @@
 .status-open       { background: var(--open-bg);     color: var(--open-text); }
 .status-inprogress { background: var(--progress-bg); color: var(--progress-text); }
 .status-resolved   { background: var(--resolved-bg); color: var(--resolved-text); }
+.status-closed     { background: #eef1f5; color: var(--text-muted); }
 
 .table-custom {
   width: 100%;

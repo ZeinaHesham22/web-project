@@ -7,6 +7,7 @@ require_role('it');
 $flash = $_SESSION['user_form'] ?? null;
 unset($_SESSION['user_form']);
 $old = $flash['old'] ?? [];
+$csrfToken = csrf_token();
 
 function old_value(array $old, string $key): string
 {
@@ -39,18 +40,18 @@ function old_value(array $old, string $key): string
       <main class="page-body create-user-page">
         <h1 class="page-title">Create User</h1>
         <p class="page-subtitle">
-          Add a new employee account to your support system
+          Add a new user account to your support system
         </p>
         <section
           class="card-box create-user-card"
-          aria-labelledby="employee-info-title"
+          aria-labelledby="user-info-title"
         >
           <div class="card-head">
-            <h2 class="card-title" id="employee-info-title">
-              Employee Information
+            <h2 class="card-title" id="user-info-title">
+              User Information
             </h2>
             <p class="card-description">
-              Enter the employee's details below. Fields marked
+              Enter the user's details below. Fields marked
               <span class="required-mark">*</span> are required.
             </p>
           </div>
@@ -59,6 +60,7 @@ function old_value(array $old, string $key): string
     id="create-user-form"
     action="../actions/create_user.php"
     method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
             <div class="form-grid">
               <div class="form-group">
                 <label for="full-name"
@@ -68,7 +70,7 @@ function old_value(array $old, string $key): string
                   type="text"
                   id="full-name"
                   name="full_name"
-                  placeholder="Enter employee's full name"
+                  placeholder="Enter user's full name"
                   value="<?= old_value($old, 'full_name') ?>"
                   autocomplete="name"
                   required
@@ -114,23 +116,19 @@ function old_value(array $old, string $key): string
                   <option value="IT" <?= ($old['department'] ?? '') === 'IT' ? 'selected' : '' ?>>IT</option>
                   <option value="HR" <?= ($old['department'] ?? '') === 'HR' ? 'selected' : '' ?>>Human Resources</option>
                   <option value="Finance" <?= ($old['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
+                  <option value="Marketing" <?= ($old['department'] ?? '') === 'Marketing' ? 'selected' : '' ?>>Marketing</option>
                   <option value="Sales" <?= ($old['department'] ?? '') === 'Sales' ? 'selected' : '' ?>>Sales</option>
                   <option value="Operations" <?= ($old['department'] ?? '') === 'Operations' ? 'selected' : '' ?>>Operations</option>
                   <option value="Other" <?= ($old['department'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="role">Account Role</label
-                ><input
-                  class="form-control"
-                  type="text"
-                  id="role"
-                  name="role"
-                  value="Employee"
-                  readonly
-                /><small class="field-hint"
-                  >Only IT staff can create accounts.</small
-                >
+                <label for="role">Account Role <span class="required-mark">*</span></label>
+                <select class="form-select" id="role" name="role" required>
+                  <option value="employee" <?= ($old['role'] ?? 'employee') === 'employee' ? 'selected' : '' ?>>Employee</option>
+                  <option value="it" <?= ($old['role'] ?? '') === 'it' ? 'selected' : '' ?>>IT Support</option>
+                </select>
+                <small class="field-hint">Choose the access level for this account.</small>
               </div>
               <div class="form-group">
                 <label for="password"

@@ -3,7 +3,8 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/data.php';
 require_role('employee');
 
-$status = isset($_GET['status']) ? trim($_GET['status']) : '';
+$statusInput = $_GET['status'] ?? '';
+$status = is_string($statusInput) ? trim($statusInput) : '';
 $currentUser = $_SESSION['user'];
 $myTickets = array_values(array_filter(
     get_tickets(),
@@ -83,6 +84,7 @@ $myTickets = array_values(array_filter(
             <option value="Open">Open</option>
             <option value="In Progress">In Progress</option>
             <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
           </select>
 
           <input
@@ -191,7 +193,7 @@ $myTickets = array_values(array_filter(
     </script>
     <script>
   document.addEventListener("DOMContentLoaded", () => {
-    const getStatus = <?php echo json_encode($status); ?>;
+    const getStatus = <?= json_encode($status, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
     const statusSelect = document.getElementById("statusFilter");
 
     if (getStatus && statusSelect) {
