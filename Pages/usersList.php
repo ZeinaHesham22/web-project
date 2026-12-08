@@ -1,4 +1,56 @@
-</tr>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/data.php';
+require_role('it');
+
+$users = session_users();
+$currentUser = $_SESSION['user'];
+?>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Users List | IT Support System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../Style/style.css" />
+    <link rel="stylesheet" href="../Style/layout.css" />
+    <link rel="stylesheet" href="../Style/components.css" />
+    <link rel="stylesheet" href="../Style/dashboard.css" />
+    <link rel="stylesheet" href="../Style/usersList.css" />
+  </head>
+  <body>
+    <?php $active = 'usersList.php'; include '../includes/sidebar_it.php'; ?>
+    <div class="main-content">
+      <?php include '../includes/topbar.php'; ?>
+      <main class="page-body">
+        <h1 class="page-title">Users Management</h1>
+        <p class="page-subtitle">View and manage all users in the system</p>
+
+        <div class="card-box table-card">
+          <div class="card-head users-head">
+            <h2 class="card-title">All Users</h2>
+            <span class="count-pill"><?= count($users) ?> users</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-custom users-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Created At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+<?php if (empty($users)): ?>
+                <tr>
+                  <td colspan="7" class="text-center">No users found.</td>
+                </tr>
                 <?php else: ?>
                   <?php foreach ($users as $user): ?>
                     <?php

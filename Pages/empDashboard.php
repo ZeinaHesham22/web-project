@@ -1,7 +1,7 @@
 <?php
-require_once DIR . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_role('employee');
-require_once DIR . '/../includes/data.php';
+require_once __DIR__ . '/../includes/data.php';
 
 $currentUser = $_SESSION['user'] ?? [];
 $userName = (string) ($currentUser['name'] ?? 'Employee');

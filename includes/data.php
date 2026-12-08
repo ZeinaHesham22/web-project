@@ -101,6 +101,41 @@ if (!function_exists('get_tickets')) {
             ];
         }
 
+        $ticketIds = [];
+        foreach ($_SESSION['tickets_v2'] as $ticket) {
+            if (is_array($ticket) && isset($ticket['id'])) {
+                $ticketIds[(int) $ticket['id']] = true;
+            }
+        }
+
+        if (isset($_SESSION['tickets']) && is_array($_SESSION['tickets'])) {
+            foreach ($_SESSION['tickets'] as $legacyTicket) {
+                if (
+                    !is_array($legacyTicket)
+                    || !isset(
+                        $legacyTicket['id'],
+                        $legacyTicket['title'],
+                        $legacyTicket['user'],
+                        $legacyTicket['category'],
+                        $legacyTicket['priority'],
+                        $legacyTicket['status'],
+                        $legacyTicket['description'],
+                        $legacyTicket['created_at']
+                    )
+                ) {
+                    continue;
+                }
+
+                $legacyId = (int) $legacyTicket['id'];
+                if ($legacyId <= 0 || isset($ticketIds[$legacyId])) {
+                    continue;
+                }
+
+                $_SESSION['tickets_v2'][] = $legacyTicket;
+                $ticketIds[$legacyId] = true;
+            }
+        }
+
         return $_SESSION['tickets_v2'];
     }
 }
@@ -135,13 +170,11 @@ if (!function_exists('add_ticket')) {
             session_start();
         }
 
-        if (!isset($_SESSION['tickets']) || !is_array($_SESSION['tickets'])) {
-            $_SESSION['tickets'] = get_tickets();
-        }
+        $tickets = get_tickets();
 
         if (!isset($ticket['id'])) {
             $maxId = 100;
-            foreach ($_SESSION['tickets'] as $existingTicket) {
+            foreach ($tickets as $existingTicket) {
                 if (isset($existingTicket['id']) && (int) $existingTicket['id'] > $maxId) {
                     $maxId = (int) $existingTicket['id'];
                 }
@@ -149,6 +182,7 @@ if (!function_exists('add_ticket')) {
             $ticket['id'] = $maxId + 1;
         }
 
-        $_SESSION['tickets'][] = $ticket;
+        $tickets[] = $ticket;
+        $_SESSION['tickets_v2'] = $tickets;
     }
 }

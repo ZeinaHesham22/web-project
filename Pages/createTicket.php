@@ -1,9 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/data.php';
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_role('employee');
+$userName = (string) $_SESSION['user']['name'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
@@ -22,13 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'medium' => 'Medium',
             'high' => 'High',
         ];
-
-        $userName = 'Bavly Adel';
-        if (isset($_SESSION['user']) && is_array($_SESSION['user']) && !empty($_SESSION['user']['name'])) {
-            $userName = (string) $_SESSION['user']['name'];
-        } elseif (isset($_SESSION['user_name']) && is_string($_SESSION['user_name']) && $_SESSION['user_name'] !== '') {
-            $userName = $_SESSION['user_name'];
-        }
 
         add_ticket([
             'title' => $title,
@@ -64,40 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
   </head>
   <body>
-   
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
-        <span>IT Support System</span>
-      </div>
-
-      <nav class="nav flex-column gap-1">
-        <a class="nav-link" href="empDashboard.php"
-          ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
-        >
-        <a class="nav-link active" href="createTicket.php"
-          ><i class="bi bi-pencil-square"></i><span>Create Ticket</span></a
-        >
-        <a class="nav-link" href="myTickets.php"
-          ><i class="bi bi-ticket-detailed-fill"></i><span>My Tickets</span></a
-        >
-        <a class="nav-link" href="logout.php"
-          ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
-        >
-      </nav>
-    </aside>
+    <?php $active = 'createTicket.php'; include '../includes/sidebar_emp.php'; ?>
 
    
     <div class="main-content">
-      <header class="topbar">S
-        <div class="user-info">
-          <div class="avatar">BA</div>
-          <div>
-            <div class="user-name">Bavly Adel</div>
-            <div class="user-role">Employee</div>
-          </div>
-        </div>
-      </header>
+      <?php include '../includes/topbar.php'; ?>
 
       <main class="page-body">
         <div class="card-box ticket-card">

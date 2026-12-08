@@ -1,5 +1,14 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/data.php';
+require_role('employee');
+
 $status = isset($_GET['status']) ? trim($_GET['status']) : '';
+$currentUser = $_SESSION['user'];
+$myTickets = array_values(array_filter(
+    get_tickets(),
+    static fn(array $ticket): bool => (string) ($ticket['user'] ?? '') === (string) ($currentUser['name'] ?? '')
+));
 ?>
 <!doctype html>
 <html lang="en">
@@ -44,40 +53,11 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
     </style>
   </head>
   <body>
-    <!-- ===== SIDEBAR (Employee) ===== -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
-        <span>IT Support System</span>
-      </div>
-
-      <nav class="nav flex-column gap-1">
-        <a class="nav-link" href="empDashboard.php"
-          ><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a
-        >
-        <a class="nav-link" href="createTicket.php"
-          ><i class="bi bi-pencil-square"></i><span>Create Ticket</span></a
-        >
-        <a class="nav-link active" href="myTickets.php"
-          ><i class="bi bi-ticket-detailed-fill"></i><span>My Tickets</span></a
-        >
-        <a class="nav-link" href="logout.php"
-          ><i class="bi bi-box-arrow-left"></i><span>Logout</span></a
-        >
-      </nav>
-    </aside>
+    <?php $active = 'myTickets.php'; include '../includes/sidebar_emp.php'; ?>
 
     <!-- ===== MAIN ===== -->
     <div class="main-content">
-      <header class="topbar">
-        <div class="user-info">
-          <div class="avatar">SM</div>
-          <div>
-            <div class="user-name">Sara Mohamed</div>
-            <div class="user-role">Employee</div>
-          </div>
-        </div>
-      </header>
+      <?php include '../includes/topbar.php'; ?>
 
       <main class="page-body">
         <h1 class="page-title">My Tickets</h1>
@@ -128,79 +108,29 @@ $status = isset($_GET['status']) ? trim($_GET['status']) : '';
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td class="ticket-id">#103</td>
-                  <td>Email issue</td>
-                  <td>Software</td>
-                  <td>
-                    <span class="badge-priority priority-medium">Medium</span>
-                  </td>
-                  <td><span class="badge-status status-open">Open</span></td>
-                  <td>2025-04-19 10:15</td>
-                  <td>
-                    <a href="ticket_details103.php" class="btn-outline-custom"
-                      >View</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="ticket-id">#102</td>
-                  <td>Network issue</td>
-                  <td>Network</td>
-                  <td>
-                    <span class="badge-priority priority-high">High</span>
-                  </td>
-                  <td>
-                    <span class="badge-status status-inprogress"
-                      >In Progress</span
-                    >
-                  </td>
-                  <td>2025-04-20 10:30</td>
-                  <td>
-                    <a href="ticket_details102.php" class="btn-outline-custom"
-                      >View</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="ticket-id">#101</td>
-                  <td>Printer not working</td>
-                  <td>Hardware</td>
-                  <td>
-                    <span class="badge-priority priority-medium">Medium</span>
-                  </td>
-                  <td>
-                    <span class="badge-status status-inprogress"
-                      >In Progress</span
-                    >
-                  </td>
-                  <td>2025-04-18 4:40</td>
-                  <td>
-                    <a href="ticket_details101.php" class="btn-outline-custom"
-                      >View</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="ticket-id">#100</td>
-                  <td>Software installation</td>
-                  <td>Software</td>
-                  <td><span class="badge-priority priority-low">Low</span></td>
-                  <td>
-                    <span class="badge-status status-resolved">Resolved</span>
-                  </td>
-                  <td>2025-04-17 02:20</td>
-                  <td>
-                    <a href="ticket_details100.php" class="btn-outline-custom"
-                      >View</a
-                    >
-                  </td>
-                </tr>
+                <?php foreach ($myTickets as $ticket): ?>
+                  <?php
+                    $ticketId = (int) $ticket['id'];
+                    $priority = (string) $ticket['priority'];
+                    $priorityClass = strtolower($priority);
+                    $ticketStatus = (string) $ticket['status'];
+                    $statusClass = strtolower(str_replace(' ', '', $ticketStatus));
+                  ?>
+                  <tr>
+                    <td class="ticket-id">#<?= $ticketId ?></td>
+                    <td><?= htmlspecialchars((string) $ticket['title']) ?></td>
+                    <td><?= htmlspecialchars((string) $ticket['category']) ?></td>
+                    <td><span class="badge-priority priority-<?= htmlspecialchars($priorityClass) ?>"><?= htmlspecialchars($priority) ?></span></td>
+                    <td><span class="badge-status status-<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($ticketStatus) ?></span></td>
+                    <td><?= htmlspecialchars((string) $ticket['created_at']) ?></td>
+                    <td><a href="ticket_details.php?id=<?= $ticketId ?>" class="btn-outline-custom">View</a></td>
+                  </tr>
+                <?php endforeach; ?>
               </tbody>
             </table>
           </div>
-          <div id="noResults" class="text-center text-muted py-4" style="display: none;">
-            No matching tickets found.
+          <div id="noResults" class="text-center text-muted py-4" style="<?= $myTickets ? 'display: none;' : 'display: block;' ?>">
+            <?= $myTickets ? 'No matching tickets found.' : 'No tickets found.' ?>
           </div>
         </div>
       </main>
