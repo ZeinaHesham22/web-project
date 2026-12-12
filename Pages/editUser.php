@@ -9,14 +9,14 @@ if ($userId === false || $userId === null || $userId < 1) {
     exit('User not found');
 }
 
-$user = null;
+$editUser = null;
 foreach (session_users() as $candidate) {
     if ((int) ($candidate['id'] ?? 0) === $userId) {
-        $user = $candidate;
+        $editUser = $candidate;
         break;
     }
 }
-if ($user === null) {
+if ($editUser === null) {
     http_response_code(404);
     exit('User not found');
 }
@@ -26,7 +26,7 @@ unset($_SESSION['user_edit_form']);
 $old = is_array($flash['old'] ?? null) ? $flash['old'] : [];
 $currentUserId = (int) ($_SESSION['user']['id'] ?? 0);
 $isSelf = $currentUserId === $userId;
-$roleValue = (string) ($isSelf ? $user['role'] : ($old['role'] ?? $user['role']));
+$roleValue = (string) ($isSelf ? $editUser['role'] : ($old['role'] ?? $editUser['role']));
 $csrfToken = csrf_token();
 ?>
 <!doctype html>
@@ -60,19 +60,19 @@ $csrfToken = csrf_token();
             <div class="form-grid">
               <div class="form-group">
                 <label for="full-name">Full Name <span class="required-mark">*</span></label>
-                <input class="form-control" type="text" id="full-name" name="full_name" maxlength="100" value="<?= htmlspecialchars((string) ($old['full_name'] ?? $user['name'])) ?>" required />
+                <input class="form-control" type="text" id="full-name" name="full_name" maxlength="100" value="<?= htmlspecialchars((string) ($old['full_name'] ?? $editUser['name'])) ?>" required />
               </div>
               <div class="form-group">
                 <label for="email">Work Email <span class="required-mark">*</span></label>
-                <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars((string) ($old['email'] ?? $user['email'])) ?>" required />
+                <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars((string) ($old['email'] ?? $editUser['email'])) ?>" required />
               </div>
               <div class="form-group">
                 <label for="employee-id">Employee ID <span class="required-mark">*</span></label>
-                <input class="form-control" type="text" id="employee-id" name="employee_id" maxlength="20" value="<?= htmlspecialchars((string) ($old['employee_id'] ?? $user['employee_id'])) ?>" required />
+                <input class="form-control" type="text" id="employee-id" name="employee_id" maxlength="20" value="<?= htmlspecialchars((string) ($old['employee_id'] ?? $editUser['employee_id'])) ?>" required />
               </div>
               <div class="form-group">
                 <label for="department">Department <span class="required-mark">*</span></label>
-                <?php $departmentValue = (string) ($old['department'] ?? $user['department']); ?>
+                <?php $departmentValue = (string) ($old['department'] ?? $editUser['department']); ?>
                 <select class="form-select" id="department" name="department" required>
                   <?php foreach (['IT', 'HR', 'Finance', 'Marketing', 'Sales', 'Operations', 'Other'] as $department): ?>
                     <option value="<?= htmlspecialchars($department) ?>" <?= $departmentValue === $department ? 'selected' : '' ?>><?= htmlspecialchars($department) ?></option>
