@@ -10,26 +10,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $priority = trim($_POST['priority'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
-    if ($title !== '' && $category !== '' && $priority !== '' && $description !== '') {
-        $categoryMap = [
-            'hardware' => 'Hardware',
-            'software' => 'Software',
-            'network' => 'Network',
-        ];
-        $priorityMap = [
-            'low' => 'Low',
-            'medium' => 'Medium',
-            'high' => 'High',
-        ];
+    $categoryMap = [
+        'hardware' => 'Hardware',
+        'software' => 'Software',
+        'network' => 'Network',
+    ];
+    $priorityMap = [
+        'low' => 'Low',
+        'medium' => 'Medium',
+        'high' => 'High',
+    ];
 
+    if (
+        $title !== '' && mb_strlen($title) <= 200 && $description !== ''
+        && isset($categoryMap[strtolower($category)])
+        && isset($priorityMap[strtolower($priority)])
+    ) {
         add_ticket([
             'title' => $title,
             'user' => $userName,
-            'category' => $categoryMap[strtolower($category)] ?? ucfirst($category),
-            'priority' => $priorityMap[strtolower($priority)] ?? ucfirst($priority),
+            'category' => $categoryMap[strtolower($category)],
+            'priority' => $priorityMap[strtolower($priority)],
             'description' => $description,
             'status' => 'Open',
-            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         header('Location: myTickets.php');

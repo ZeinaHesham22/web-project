@@ -17,17 +17,13 @@ $id = isset($_POST['id']) && is_string($_POST['id']) ? (int) $_POST['id'] : 0;
 $currentUserId = (int) ($_SESSION['user']['id'] ?? 0);
 
 if ($id > 0 && $id !== $currentUserId) {
-    $users = session_users();
-    $filtered = [];
-
-    foreach ($users as $user) {
-        if ((int) ($user['id'] ?? 0) !== $id) {
-            $filtered[] = $user;
-        }
-    }
-
-    $_SESSION['users'] = array_values($filtered);
+    delete_user($id);
 }
+
+header('Location: ' . app_url('Pages/usersList.php'));
+exit;
+
+exit('Invalid user ID or cannot delete your own account.');
 
 header('Location: ' . app_url('Pages/usersList.php'));
 exit;

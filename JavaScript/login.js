@@ -60,12 +60,14 @@ loginForm.addEventListener("submit", (event) => {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
+    // Check empty fields
     if (email === "" || password.trim() === "") {
         event.preventDefault();
         alert("Please enter your email and password.");
         return;
     }
 
+    // Check email format
     if (!emailInput.checkValidity()) {
         event.preventDefault();
         alert("Please enter a valid email address.");
@@ -75,6 +77,7 @@ loginForm.addEventListener("submit", (event) => {
 
     // Allow form submission to PHP
 });
+
 
 // ========================================
 // 4. Forgot Password
